@@ -2498,7 +2498,41 @@ display: flex;
         .icon-text {
             margin-left: 5px;
         }
+.vv-toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translate(-50%, 20px);
 
+  background: rgba(30, 30, 30, 0.92);
+  color: #fff;
+
+  padding: 12px 20px;
+  border-radius: 15px;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  opacity: 0;
+  visibility: hidden;
+
+  z-index: 99999;
+
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    visibility 0.25s ease;
+
+  pointer-events: none;
+  max-width: calc(100% - 40px);
+  text-align: center;
+}
+
+.vv-toast.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
         @media (max-width: 1024px) {
 .icon-text {
 display: none;

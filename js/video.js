@@ -1315,9 +1315,8 @@ document.getElementById('saveVideoBtn').addEventListener('click', async () => {
     });
 
     if (alreadySaveVideo) {
-      showPopup();
-      document.getElementById("message-notification").innerHTML =
-        "Ви вже зберегли це відео.";
+      toast.style.border = "1px solid red";
+showToast("Ви вже зберегли це відео.");
       return;
     }
 
@@ -1332,8 +1331,8 @@ document.getElementById('saveVideoBtn').addEventListener('click', async () => {
 
     showPopup();
 
-    document.getElementById("message-notification").innerHTML =
-      "Відео збережено.";
+     toast.style.border = "1px solid green";
+showToast("Відео збережено.");
 
     updateSaveVideoUI(videoKey);
 
@@ -1365,10 +1364,8 @@ document.getElementById('repostBtn').addEventListener('click', async () => {
         });
 
         if (alreadyReposted) {
-            showPopup();
-
-            document.getElementById("message-notification").innerHTML =
-                "Ви вже зробили репост цього відео.";
+            toast.style.border ="1px solid red";
+  showToast("Ви вже зробили репост цього відео.");
 
             return;
         }
@@ -1396,10 +1393,8 @@ document.getElementById('repostBtn').addEventListener('click', async () => {
         }
 
         // Сповіщення тому, хто зробив репост
-        showPopup();
-
-        document.getElementById("message-notification").innerHTML =
-            "Репост зроблено.";
+        toast.style.border ="1px solid green";
+  showToast("Репост зроблено.");
 
         // Оновлюємо кнопку
         updateRepostUI(videoKey);
@@ -1407,10 +1402,9 @@ document.getElementById('repostBtn').addEventListener('click', async () => {
     } catch (e) {
         console.error("REPOST_ERROR:", e);
 
-        showPopup();
-
-        document.getElementById("message-notification").innerHTML =
-            "Не вдалося зробити репост.";
+        
+            toast.style.border ="1px solid red";
+  showToast("Не вдалося зробити репост.");
     }
 });
 
@@ -1736,8 +1730,8 @@ document.getElementById('popularBtn').addEventListener('click', async () => {
     });
 
     celebrate();
-    showPopup();
-    setBoost("uk", newCount);
+    toast.style.border = "1px solid green";
+showToast(document.getElementById("boostText").innerText);
 
   } catch (e) {
     console.error("Помилка:", e);

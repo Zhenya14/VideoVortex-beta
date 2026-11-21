@@ -137,8 +137,10 @@
   <div id="reposts" class="tabcontent">
   <div id="repost-gallery"></div>
   </div>
+  <div id="vv-toast" class="vv-toast"></div>
 <script src="i18n.js"></script>
 <script>
+  
   document.addEventListener("DOMContentLoaded", () => {
     const logo = document.getElementById("logo");
     const logoText = document.getElementById("logo-text");
@@ -241,7 +243,25 @@ const avatar = document.getElementById("avatar");
   let isAnonymous = false;
 let nameAccount = "";
   let isFrozen = null;
-  
+  let toastTimer = null;
+const toast = document.getElementById("vv-toast");
+function showToast(message, duration = 2500) {
+
+  if (!toast) {
+    console.error("Toast element not found!");
+    return;
+  }
+
+  clearTimeout(toastTimer);
+
+  toast.textContent = message;
+
+  toast.classList.add("show");
+
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, duration);
+  }
   function getInitials(name) {
   if (!name) return "?";
 
@@ -755,11 +775,13 @@ async function confirmBlockUser() {
             });
 
         closeBlockModal();
-        alert("Користувача заблоковано");
+      toast.style.border = "1px solid green";
+        showToast("Користувача заблоковано");
 
     } catch (e) {
         console.error("Помилка блокування користувача:", e);
-        alert("Не вдалося заблокувати користувача");
+      toast.style.border = "1px solid red";
+        showToast("Не вдалося заблокувати користувача");
     }
 }
 document.getElementById('shareBtn').addEventListener('click', async () => {
@@ -767,7 +789,8 @@ document.getElementById('shareBtn').addEventListener('click', async () => {
       const blockedMeProfile = await didUserBlockMe(blockedUserUid);
 
       if (blockedMeProfile) {
-        alert("Сталася Помилка.");
+        toast.style.border = "1px solid red";
+        showToast("Сталася Помилка.");
         return;
       }
     }

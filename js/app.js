@@ -556,7 +556,8 @@ const uid = user.uid;
 
   selectedStoryFile = null;
 
-  alert("Story опубліковано ✅");
+  toast.style.border ="1px solid green";
+  showToast("Story опубліковано ✅");
   captureStop();
 } catch (err) {
     console.error("Помилка при отриманні даних користувача:", err);
@@ -1516,6 +1517,25 @@ const closeBtn = document.querySelector(".close-modal");
 const tabButtons = document.querySelectorAll(".tab-button");
 const tabContents = document.querySelectorAll(".tab-content");
 const editAccount = document.getElementById("edit-profile");
+  let toastTimer = null;
+const toast = document.getElementById("vv-toast");
+function showToast(message, duration = 2500) {
+
+  if (!toast) {
+    console.error("Toast element not found!");
+    return;
+  }
+
+  clearTimeout(toastTimer);
+
+  toast.textContent = message;
+
+  toast.classList.add("show");
+
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, duration);
+  }
 function showNotificationModal() {
   notification.style.display = "flex";
   document.body.style.overflow = "hidden";
@@ -1932,8 +1952,8 @@ function deleteAccount() {
         .then(() => user.delete())
         // ?? 5. Повідомлення користувачу
         .then(() => {
-          showNotificationModal();
-            message.innerHTML = "? Акаунт і всі пов’язані дані успішно видалено.";
+            toast.style.border ="1px solid green";
+  showToast("? Акаунт і всі пов’язані дані успішно видалено.");
             location.reload();
         })
         .catch(error => {
@@ -1943,8 +1963,8 @@ function deleteAccount() {
                 firebase.auth().signOut();
             } else {
                 console.error("? Помилка при видаленні акаунту:", error);
-                showNotificationModal();
-                message.innerHTML = "Сталася помилка при видаленні акаунту: " + error.message;
+                toast.style.border ="1px solid red";
+  showToast("Сталася помилка при видаленні акаунту: " + error.message);
             }
         });
 }
@@ -1957,8 +1977,8 @@ if (auth.currentUser) {
         showNSFW = this.checked;  // Update the variable based on the checkbox state
         loadVideos();
 } else {
-  showNotificationModal();
-message.innerHTML = "Сталася помилка при увімкненні функції показувати відео позначення як NSFW.";
+  toast.style.border ="1px solid red";
+  showToast("Сталася помилка при увімкненні функції показувати відео позначення як NSFW.");
 }
     });
 
@@ -4724,8 +4744,8 @@ async function deleteArchive(url, archiveId) {
 
     // 3. UI update
     document.getElementById("archive-modal").style.display = "none";
-    showPopup();
-    document.getElementById("message-notification").innerHTML = "Архів успішно видалено.";
+    toast.style.border ="1px solid green";
+  showToast("Архів успішно видалено.");
     loadSecureFiles();
 
   } catch (error) {
@@ -4768,14 +4788,14 @@ async function deleteVideo(videoKey, videoURL) {
         }
 
         // 🔹 4. UI update
-        showNotificationModal();
-        message.innerHTML = "Відео успішно видалено.";
+        toast.style.border ="1px solid green";
+  showToast("Відео успішно видалено.");
         loadVideos();
 
     } catch (error) {
         console.error("Помилка при видаленні відео:", error);
-        showNotificationModal();
-        message.innerHTML = "Помилка: " + error.message;
+        toast.style.border ="1px solid red";
+  showToast("Помилка: " + error.message);
     }
 }
 async function migrateUsersToSearch() {
@@ -5411,10 +5431,8 @@ async function uploadVideo() {
 
           localStorage.removeItem("activeUpload");
 document.getElementById("upload-modal").style.display = "none";
-          showPopup();
-
-          document.getElementById("message-notification").innerHTML =
-            "Відео завантажено!";
+          toast.style.border ="1px solid green";
+  showToast("Відео завантажено!");
 
           progressContainer.style.display = "none";
 
@@ -5895,8 +5913,8 @@ async function uploadArchive() {
       uid
     });
 document.getElementById("archive-modal").style.display = "none";
-    showPopup();
-    document.getElementById("message-notification").innerHTML = "Архів успішно завантажено.";
+    toast.style.border ="1px solid green";
+  showToast("Архів успішно завантажено.");
     loadSecureFiles();
   } catch (e) {
     console.error(e);
@@ -7253,8 +7271,8 @@ async function deletePhoto(photoKey, photoURL, photoImages) {
         await database.ref(`photos/${photoKey}`).remove();
 
         // 4. Повідомлення
-        showNotificationModal();
-        message.innerHTML = "Фото успішно видалено.";
+        toast.style.border ="1px solid green";
+  showToast("Фото успішно видалено.");
 
         // 5. Оновлюємо галерею
         loadPhotos();
@@ -7262,9 +7280,8 @@ async function deletePhoto(photoKey, photoURL, photoImages) {
     } catch (error) {
         console.error("Помилка видалення фото:", error);
 
-        showNotificationModal();
-        message.innerHTML =
-            "Помилка при видаленні фото: " + error.message;
+        toast.style.border ="1px solid red";
+  showToast("Помилка при видаленні фото: " + error.message);
     }
               }
 function loadPhotoChannelSelect() {
@@ -7414,16 +7431,16 @@ async function uploadPhoto() {
             publishDate: currentDate
         });
 
-        showPopup();
-        document.getElementById("message-notification").innerHTML = "Фото завантажено!";
+        toast.style.border ="1px solid green";
+  showToast("Фото завантажено!");
         document.getElementById("upload-modal").style.display = "none";
 
         if (progressContainer) progressContainer.style.display = "none";
 
     } catch (err) {
         console.error(err);
-        showNotificationModal();
-        message.innerHTML = "Помилка: " + err.message;
+        toast.style.border ="1px solid red";
+  showToast("Помилка: " + err.message);
     }
 }
 function showPopup() {
