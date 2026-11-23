@@ -125,6 +125,25 @@ const auth = firebase.auth();
 const database = firebase.database();
 const message = document.getElementById("message");
 const notification = document.getElementById("notification-modal");
+let toastTimer = null;
+const toast = document.getElementById("vv-toast");
+function showToast(message, duration = 2500) {
+
+  if (!toast) {
+    console.error("Toast element not found!");
+    return;
+  }
+
+  clearTimeout(toastTimer);
+
+  toast.textContent = message;
+
+  toast.classList.add("show");
+
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, duration);
+}
 function showNotificationAIModal() {
   notificationAI.style.display = "flex";
 }
@@ -1328,8 +1347,6 @@ showToast("Ви вже зберегли це відео.");
       thumbnail: currentVideo.thumbnail,
       createdAt: Date.now()
     });
-
-    showPopup();
 
      toast.style.border = "1px solid green";
 showToast("Відео збережено.");
