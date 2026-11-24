@@ -4296,7 +4296,72 @@ function cleanupExpiredStories() {
         });
     });
 }
+ async function exportCommentHistory() {
+const user = firebase.auth().currentUser;
 
+if (!user) {
+showToast("Спочатку увійдіть в акаунт.");
+return;
+}
+
+   const userSnapshot = await firebase.database()
+  .ref(`users/${user.uid}`)
+  .once("value");
+
+const authorName = userSnapshot.val()?.name || "User";
+try {
+const snapshot = await firebase.database()
+.ref("comments")
+.once("value");
+
+const comments = snapshot.val() || {};  
+
+let txt = "Історія коментарів VideoVortex\n\n";  
+let number = 0;  
+
+Object.entries(comments).forEach(([id, comment]) => {  
+  if (comment.uid !== user.uid) return;  
+
+  number++;  
+
+  txt += `${number}. ${comment.text || ""}\n`;  
+  txt += `Дата: ${  
+    comment.createdAt  
+      ? new Date(comment.createdAt).toLocaleString("uk-UA")  
+      : "Невідома"  
+  }\n`;  
+  txt += `ID коментаря: ${id}\n\n`;  
+});  
+
+if (number === 0) {  
+  showToast("У вас поки немає коментарів.");  
+  return;  
+}  
+
+const blob = new Blob(  
+  ["\uFEFF" + txt],  
+  { type: "text/plain;charset=utf-8" }  
+);  
+
+const url = URL.createObjectURL(blob);  
+const a = document.createElement("a");  
+
+a.href = url;  
+a.download = `${authorName}_Comments.txt`;  
+a.click();  
+
+URL.revokeObjectURL(url);  
+
+showToast("Історію коментарів експортовано!");
+
+} catch (error) {
+console.error("Помилка експорту:", error);
+showToast("Не вдалося експортувати коментарі.");
+}
+}
+document.getElementById("export-comments").addEventListener(click, async () => {
+exportCommentHistory();
+});
 async function loadVideos() {
     const videoGallery = document.getElementById("video-gallery");
     if (!videoGallery) return;
