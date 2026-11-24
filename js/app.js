@@ -4307,8 +4307,9 @@ return;
    const userSnapshot = await firebase.database()
   .ref(`users/${user.uid}`)
   .once("value");
+   const userData = userSnapshot.val();
 
-const authorName = userSnapshot.val()?.name || "User";
+const authorName = `${userData.name || "User"} ${userData.supername || ""}`;
 try {
 const snapshot = await firebase.database()
 .ref("comments")
@@ -4320,11 +4321,11 @@ let txt = "Історія коментарів VideoVortex\n\n";
 let number = 0;  
 
 Object.entries(comments).forEach(([id, comment]) => {  
-  if (comment.uid !== user.uid) return;  
+  if (comment.authorUid !== user.uid) return;  
 
   number++;  
 
-  txt += `${number}. ${comment.text || ""}\n`;  
+  txt += `${number}. ${comment.comment || ""}\n`;  
   txt += `Дата: ${  
     comment.createdAt  
       ? new Date(comment.createdAt).toLocaleString("uk-UA")  
@@ -4339,7 +4340,7 @@ if (number === 0) {
 }  
 
 const blob = new Blob(  
-  ["\uFEFF" + txt],  
+  [`${authorName}_Comments` + txt],  
   { type: "text/plain;charset=utf-8" }  
 );  
 
@@ -4359,9 +4360,7 @@ console.error("Помилка експорту:", error);
 showToast("Не вдалося експортувати коментарі.");
 }
 }
-document.getElementById("export-comments").addEventListener(click, async () => {
-exportCommentHistory();
-});
+document.getElementById("export-comments").addEventListener("click", exportCommentHistory);
 async function loadVideos() {
     const videoGallery = document.getElementById("video-gallery");
     if (!videoGallery) return;
