@@ -1711,6 +1711,7 @@ document.getElementById("all").addEventListener("click", function() {
   document.getElementById("all").classList.add("tab-button-liquid-glass");
 });
 document.getElementById("all").addEventListener("click", loadVideos);
+document.getElementById("interested").addEventListener("click", loadInterestedVideos);
         document.getElementById("account-desktop-link").onclick = function() {
                      document.querySelector(".tab").style.display = 'none';
                      document.querySelector(".stories-bar").style.display = 'none';
@@ -4361,6 +4362,184 @@ showToast("Не вдалося експортувати коментарі.");
 }
 }
 document.getElementById("export-comments").addEventListener("click", exportCommentHistory);
+async function loadInterestedVideos() {
+    const videoGallery = document.getElementById("video-gallery");
+    if (!videoGallery) return;
+
+    videoGallery.innerHTML = "";
+
+    const user = firebase.auth().currentUser;
+    if (!user) return;
+
+    try {
+        // HISTORY
+        const historySnapshot = await database
+            .ref("users/" + user.uid + "/history")
+            .once("value");
+
+        const history = historySnapshot.val() || {};
+
+        // VIDEOS
+        const videosSnapshot = await database
+            .ref("videos")
+            .once("value");
+
+        const videos = videosSnapshot.val() || {};
+
+        const watchedIds = new Set(Object.keys(history));
+
+        const interests = {};
+        const authorInterests = {};
+
+        // WORDS
+        function getWords(title) {
+            return String(title || "")
+                .toLowerCase()
+                .match(/[\p{L}\p{N}]{3,}/gu) || [];
+        }
+
+        // ANALYZE HISTORY
+        Object.keys(history).forEach(function(id) {
+            const item = history[id];
+            if (!item) return;
+
+            getWords(item.title).forEach(function(word) {
+                interests[word] = (interests[word] || 0) + 1;
+            });
+
+            if (item.author) {
+                authorInterests[item.author] =
+                    (authorInterests[item.author] || 0) + 1;
+            }
+        });
+
+        // RECOMMENDATIONS
+        const recommendations = [];
+
+        for (const [id, video] of Object.entries(videos)) {
+            if (!video || watchedIds.has(id)) continue;
+
+            // LINK-ONLY VIDEOS
+            if (video.private) continue;
+
+            // EXPIRE
+            if (
+                video.autoDelete24h &&
+                video.expiresAt &&
+                Date.now() > Number(video.expiresAt)
+            ) continue;
+
+            // NSFW
+            if (video.nsfw && !showNSFW) continue;
+
+            // DOMAIN RESTRICT
+            if (
+                video.domainRestrict &&
+                (
+                    !currentUserEmail ||
+                    !currentUserEmail.endsWith(
+                        "@kfccte-nau.ukr.education"
+                    )
+                )
+            ) continue;
+
+            // BLOCK CHECK
+            if (video.authorUid) {
+                try {
+                    const blockedYou = await isUserBlockedByMe(
+                        video.authorUid
+                    );
+
+                    const blockedMe = await didUserBlockMe(
+                        video.authorUid
+                    );
+
+                    if (blockedYou || blockedMe) continue;
+                } catch (error) {
+                    console.warn("Block check error:", error);
+                    continue;
+                }
+            }
+
+            // SCORE
+            let score = 0;
+
+            getWords(video.title).forEach(function(word) {
+                score += interests[word] || 0;
+            });
+
+            // AUTHOR INTEREST
+            if (video.author) {
+                score +=
+                    (authorInterests[video.author] || 0) * 3;
+            }
+
+            if (score > 0) {
+                recommendations.push({
+                    id: id,
+                    video: video,
+                    score: score
+                });
+            }
+        }
+
+        // SORT
+        recommendations.sort(function(a, b) {
+            return b.score - a.score;
+        });
+
+        // EMPTY STATE
+        if (!recommendations.length) {
+            videoGallery.innerHTML =
+                "<p>Поки немає персональних рекомендацій.</p>";
+            return;
+        }
+
+        // RENDER VIDEOS
+        recommendations.forEach(function(item) {
+            const videoData = item.video;
+            const videoKey = item.id;
+
+            const container = document.createElement("div");
+            container.className = "video-container";
+
+            const thumbnail = document.createElement("img");
+            thumbnail.className = "video-thumbnail";
+            thumbnail.src = videoData.thumbnail || "";
+            thumbnail.alt = videoData.title || "Відео";
+            thumbnail.loading = "lazy";
+
+            const info = document.createElement("div");
+            info.className = "video-info";
+
+            const title = document.createElement("h3");
+            title.textContent = videoData.title || "Без назви";
+
+            const author = document.createElement("p");
+            author.textContent = videoData.author || "Невідомий автор";
+
+            info.appendChild(title);
+            info.appendChild(author);
+
+            container.appendChild(thumbnail);
+            container.appendChild(info);
+
+            container.addEventListener("click", function() {
+                window.location.href =
+                    "video.html?key=" + encodeURIComponent(videoKey);
+            });
+
+            videoGallery.appendChild(container);
+        });
+
+        return recommendations;
+
+    } catch (error) {
+        console.error("Помилка loadInterestedVideos:", error);
+        videoGallery.innerHTML =
+            "<p>Не вдалося завантажити рекомендації.</p>";
+    }
+}
 async function loadVideos() {
     const videoGallery = document.getElementById("video-gallery");
     if (!videoGallery) return;
