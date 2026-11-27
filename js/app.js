@@ -7819,6 +7819,7 @@ window.onload = function() {
         loadVideos();
         loadStories();
         loadNotifications();
+  loadInterestedVideos();
         loadPhotos();
         loadPopularVideos();
     };
