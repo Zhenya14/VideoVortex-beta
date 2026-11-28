@@ -1921,7 +1921,7 @@ transform: scale(0.95); /* легке стиснення */
   pointer-events: none;
   width: 100%;
 }
-#all, #popular {
+#all, #popular, #interested {
   display: flex;
   justify-content: center;
   align-items: center;
