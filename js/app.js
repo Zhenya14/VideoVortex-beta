@@ -1711,7 +1711,6 @@ document.getElementById("all").addEventListener("click", function() {
   document.getElementById("all").classList.add("tab-button-liquid-glass");
 });
 document.getElementById("all").addEventListener("click", loadVideos);
-document.getElementById("interested").addEventListener("click", loadInterestedVideos);
         document.getElementById("account-desktop-link").onclick = function() {
                      document.querySelector(".tab").style.display = 'none';
                      document.querySelector(".stories-bar").style.display = 'none';
@@ -4997,6 +4996,86 @@ async function deleteArchive(url, archiveId) {
     message.innerHTML = "Помилка: " + error.message;
   }
 }
+// SECRET DEVELOPER MENU
+let versionClickCount = 0;
+let versionClickTimer = null;
+
+const versionElement = document.getElementById("app-version");
+
+if (versionElement) {
+    versionElement.addEventListener("click", function() {
+        versionClickCount++;
+
+        clearTimeout(versionClickTimer);
+
+        versionClickTimer = setTimeout(function() {
+            versionClickCount = 0;
+        }, 500);
+
+        if (versionClickCount >= 2) {
+            versionClickCount = 0;
+            clearTimeout(versionClickTimer);
+
+            openDeveloperMenu();
+        }
+    });
+}
+
+function openDeveloperMenu() {
+    const menu = document.getElementById("developer-menu");
+
+    if (!menu) return;
+
+    menu.style.display = "flex";
+}
+function closeDeveloperMenu() {
+    const menu = document.getElementById("developer-menu");
+    if (menu) menu.style.display = "none";
+}
+
+function showAppInfo() {
+    toast.style.border = "1px solid green";
+    showToast("VideoVortex 8.0.0");
+}
+
+async function checkFirebase() {
+    try {
+        const snapshot = await database
+            .ref(".info/connected")
+            .once("value");
+
+        toast.style.border = "1px solid green";
+    showToast(
+            snapshot.val()
+                ? "Firebase: Connected"
+                : "Firebase: Disconnected"
+        );
+    } catch (error) {
+        toast.style.border = "1px solid green";
+    showToast("Firebase error: " + error.message);
+    }
+}
+
+function showErrorLog() {
+    toast.style.border = "1px solid green";
+    showToast("JavaScript Console");
+}
+
+function showExperiments() {
+    toast.style.border = "1px solid green";
+    showToast("Experimental Features");
+}
+
+function showChangelog() {
+    toast.style.border = "1px solid green";
+    showToast("VideoVortex Changelog");
+}
+
+function showEasterEggs() {
+    toast.style.border = "1px solid green";
+    showToast("You found the secret menu!");
+}
+
 async function deleteVideo(videoKey, videoURL) {
     if (!videoURL || !videoKey) {
         showNotificationModal();

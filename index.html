@@ -716,6 +716,112 @@ if ("serviceWorker" in navigator) {
     </div>
   </div>
 </div>
+
+<div id="developer-menu" class="developer-overlay">
+    <div class="developer-window">
+
+        <div class="developer-header">
+            <div>
+                <div class="developer-title">
+                    VideoVortex
+                    <span class="developer-badge">DEV</span>
+                </div>
+                <div class="developer-subtitle">
+                    Developer Center
+                </div>
+            </div>
+
+            <button class="developer-close"
+                    onclick="closeDeveloperMenu()">
+                ×
+            </button>
+        </div>
+
+        <div class="developer-version">
+            <span>Application version</span>
+            <strong>8.0.0</strong>
+        </div>
+
+        <div class="developer-section">
+            <div class="developer-section-title">
+                SYSTEM
+            </div>
+
+            <button class="developer-item"
+                    onclick="showAppInfo()">
+                <span class="dev-icon">ⓘ</span>
+                <span>
+                    <strong>System Information</strong>
+                    <small>Інформація про застосунок</small>
+                </span>
+                <span class="dev-arrow">›</span>
+            </button>
+
+            <button class="developer-item"
+                    onclick="checkFirebase()">
+                <span class="dev-icon">◈</span>
+                <span>
+                    <strong>Firebase Diagnostics</strong>
+                    <small>Перевірка підключення</small>
+                </span>
+                <span class="dev-arrow">›</span>
+            </button>
+
+            <button class="developer-item"
+                    onclick="showErrorLog()">
+                <span class="dev-icon">⌘</span>
+                <span>
+                    <strong>JavaScript Console</strong>
+                    <small>Журнал помилок</small>
+                </span>
+                <span class="dev-arrow">›</span>
+            </button>
+        </div>
+
+        <div class="developer-section">
+            <div class="developer-section-title">
+                DEVELOPMENT
+            </div>
+
+            <button class="developer-item"
+                    onclick="showExperiments()">
+                <span class="dev-icon">⚗</span>
+                <span>
+                    <strong>Experimental Features</strong>
+                    <small>Тестові можливості</small>
+                </span>
+                <span class="dev-arrow">›</span>
+            </button>
+
+            <button class="developer-item"
+                    onclick="showChangelog()">
+                <span class="dev-icon">↻</span>
+                <span>
+                    <strong>Changelog</strong>
+                    <small>Історія оновлень</small>
+                </span>
+                <span class="dev-arrow">›</span>
+            </button>
+
+            <button class="developer-item"
+                    onclick="showEasterEggs()">
+                <span class="dev-icon">✦</span>
+                <span>
+                    <strong>Easter Eggs</strong>
+                    <small>Секрети VideoVortex</small>
+                </span>
+                <span class="dev-arrow">›</span>
+            </button>
+        </div>
+
+        <div class="developer-footer">
+            VideoVortex Developer Mode
+            <span>8.0.0</span>
+        </div>
+
+    </div>
+</div>
+
 <div id="account-modal" class="modal-account-overlay">
   <div class="modal-window">
     <div class="modal-account-header">
@@ -872,9 +978,7 @@ if ("serviceWorker" in navigator) {
 </div>
         <div class="tab">
           <div class="tab-liquid-glass">
-            <a class="tab-button-liquid-glass" href="#" id="interested">
-<span data-i18n="interested">Дяя вас</span>
- <a href="#" id="all">
+ <a class="tab-button-liquid-glass" href="#" id="all">
         <span data-i18n="all">Усі</span>
     </a>
        <a href="#" id="popular">
