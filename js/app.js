@@ -4997,6 +4997,7 @@ async function deleteArchive(url, archiveId) {
   }
 }
 // SECRET DEVELOPER MENU
+// SECRET DEVELOPER MENU
 let versionClickCount = 0;
 let versionClickTimer = null;
 
@@ -5020,61 +5021,230 @@ if (versionElement) {
         }
     });
 }
-
 function openDeveloperMenu() {
     const menu = document.getElementById("developer-menu");
 
     if (!menu) return;
 
     menu.style.display = "flex";
+
+    runDiagnostics();
 }
+const developerErrors = [];
+
+function developerToast(message, success = true) {
+    if (typeof showToast === "function") {
+        showToast(message);
+    }
+
+    console.log("[VideoVortex DEV]", message);
+}
+
 function closeDeveloperMenu() {
-    const menu = document.getElementById("developer-menu");
-    if (menu) menu.style.display = "none";
+    document.getElementById("developer-menu").style.display = "none";
 }
 
-function showAppInfo() {
-    toast.style.border = "1px solid green";
-    showToast("VideoVortex 8.0.0");
+// INTERNET
+function checkInternetStatus() {
+    const element = document.getElementById("dev-internet");
+
+    if (!element) return;
+
+    element.textContent = navigator.onLine
+        ? "Online"
+        : "Offline";
+
+    element.style.color = navigator.onLine
+        ? "#22c55e"
+        : "#ef4444";
 }
 
-async function checkFirebase() {
+// FIREBASE DATABASE
+async function checkDatabaseStatus() {
+    const element = document.getElementById("dev-database");
+
     try {
         const snapshot = await database
             .ref(".info/connected")
             .once("value");
 
-        toast.style.border = "1px solid green";
-    showToast(
-            snapshot.val()
-                ? "Firebase: Connected"
-                : "Firebase: Disconnected"
-        );
+        const connected = snapshot.val() === true;
+
+        element.textContent = connected
+            ? "Connected"
+            : "Disconnected";
+
+        element.style.color = connected
+            ? "#22c55e"
+            : "#ef4444";
+
+        return connected;
+
     } catch (error) {
-        toast.style.border = "1px solid green";
-    showToast("Firebase error: " + error.message);
+        element.textContent = "Error";
+        element.style.color = "#ef4444";
+        return false;
     }
 }
 
+// AUTHENTICATION
+function checkAuthStatus() {
+    const element = document.getElementById("dev-auth");
+
+    const user = firebase.auth().currentUser;
+
+    element.textContent = user
+        ? "Authenticated"
+        : "Not logged in";
+
+    element.style.color = user
+        ? "#22c55e"
+        : "#aaa";
+
+    return !!user;
+}
+
+// STORAGE
+async function checkStorageStatus() {
+    const element = document.getElementById("dev-storage");
+
+    try {
+        const storage = firebase.storage();
+
+        await storage.ref().child(".developer-check")
+            .getMetadata();
+
+        element.textContent = "Connected";
+        element.style.color = "#22c55e";
+
+        return true;
+
+    } catch (error) {
+        // Object not found теж означає, що Storage відповів.
+        if (error.code === "storage/object-not-found") {
+            element.textContent = "Connected";
+            element.style.color = "#22c55e";
+            return true;
+        }
+
+        element.textContent = "Unavailable / Restricted";
+        element.style.color = "#ef4444";
+        return false;
+    }
+}
+
+// RUN ALL DIAGNOSTICS
+async function runDiagnostics() {
+    checkInternetStatus();
+    checkAuthStatus();
+
+    await Promise.all([
+        checkDatabaseStatus(),
+        checkStorageStatus()
+    ]);
+
+    developerToast("Діагностику завершено");
+}
+
+// SYSTEM INFORMATION
+function showSystemInfo() {
+    const info = [
+        "VideoVortex 8.0.0",
+        "Platform: " + navigator.platform,
+        "Browser: " + navigator.userAgent,
+        "Language: " + navigator.language,
+        "Online: " + navigator.onLine,
+        "Screen: " + screen.width + "x" + screen.height
+    ];
+
+    developerToast(info.join(" | "));
+}
+
+// ERROR LOGGER
+window.addEventListener("error", function(event) {
+    developerErrors.push({
+        message: event.message,
+        file: event.filename,
+        line: event.lineno,
+        time: new Date().toLocaleString()
+    });
+
+    if (developerErrors.length > 100) {
+        developerErrors.shift();
+    }
+});
+
+window.addEventListener("unhandledrejection", function(event) {
+    developerErrors.push({
+        message: String(event.reason),
+        file: "Promise",
+        line: "-",
+        time: new Date().toLocaleString()
+    });
+
+    if (developerErrors.length > 100) {
+        developerErrors.shift();
+    }
+});
+
 function showErrorLog() {
-    toast.style.border = "1px solid green";
-    showToast("JavaScript Console");
+    if (!developerErrors.length) {
+        developerToast("Помилок не зафіксовано");
+        return;
+    }
+
+    console.table(developerErrors);
+
+    developerToast(
+        "Знайдено помилок: " + developerErrors.length,
+        false
+    );
 }
 
-function showExperiments() {
-    toast.style.border = "1px solid green";
-    showToast("Experimental Features");
+// CACHE MANAGER
+async function clearVVCache() {
+    try {
+        if ("caches" in window) {
+            const keys = await caches.keys();
+
+            await Promise.all(
+                keys.map(key => caches.delete(key))
+            );
+        }
+
+        developerToast("Кеш очищено");
+
+    } catch (error) {
+        console.error(error);
+        developerToast("Не вдалося очистити кеш", false);
+    }
 }
 
-function showChangelog() {
-    toast.style.border = "1px solid green";
-    showToast("VideoVortex Changelog");
+// EXPORT DIAGNOSTICS
+async function copyDiagnostics() {
+    const report = {
+        version: "8.0.0",
+        online: navigator.onLine,
+        authenticated: !!firebase.auth().currentUser,
+        errors: developerErrors,
+        date: new Date().toISOString()
+    };
+
+    try {
+        await navigator.clipboard.writeText(
+            JSON.stringify(report, null, 2)
+        );
+
+        developerToast("Звіт скопійовано");
+    } catch (error) {
+        developerToast("Не вдалося скопіювати звіт", false);
+    }
 }
 
-function showEasterEggs() {
-    toast.style.border = "1px solid green";
-    showToast("You found the secret menu!");
-}
+// INITIAL STATUS
+window.addEventListener("online", checkInternetStatus);
+window.addEventListener("offline", checkInternetStatus);
+
 
 async function deleteVideo(videoKey, videoURL) {
     if (!videoURL || !videoKey) {

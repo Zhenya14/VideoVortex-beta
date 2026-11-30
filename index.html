@@ -717,100 +717,83 @@ if ("serviceWorker" in navigator) {
   </div>
 </div>
 
+
 <div id="developer-menu" class="developer-overlay">
     <div class="developer-window">
 
         <div class="developer-header">
             <div>
-                <div class="developer-title">
-                    VideoVortex
-                    <span class="developer-badge">DEV</span>
-                </div>
-                <div class="developer-subtitle">
-                    Developer Center
-                </div>
+                <h2>VideoVortex <span>DEV</span></h2>
+                <small>Developer Center · 8.0.0</small>
             </div>
-
-            <button class="developer-close"
-                    onclick="closeDeveloperMenu()">
-                ×
-            </button>
+            <button onclick="closeDeveloperMenu()">×</button>
         </div>
 
-        <div class="developer-version">
-            <span>Application version</span>
-            <strong>8.0.0</strong>
+        <div class="developer-status">
+            <div>
+                <strong>System Diagnostics</strong>
+                <small>Стан компонентів платформи</small>
+            </div>
+            <button onclick="runDiagnostics()">Перевірити все</button>
         </div>
 
         <div class="developer-section">
-            <div class="developer-section-title">
-                SYSTEM
+            <h3>SYSTEM STATUS</h3>
+
+            <div class="developer-row">
+                <span>Інтернет</span>
+                <strong id="dev-internet">Перевірка...</strong>
             </div>
 
-            <button class="developer-item"
-                    onclick="showAppInfo()">
-                <span class="dev-icon">ⓘ</span>
-                <span>
+            <div class="developer-row">
+                <span>Realtime Database</span>
+                <strong id="dev-database">Не перевірено</strong>
+            </div>
+
+            <div class="developer-row">
+                <span>Authentication</span>
+                <strong id="dev-auth">Не перевірено</strong>
+            </div>
+
+            <div class="developer-row">
+                <span>Storage</span>
+                <strong id="dev-storage">Не перевірено</strong>
+            </div>
+        </div>
+
+        <div class="developer-section">
+            <h3>DEVELOPER TOOLS</h3>
+
+            <button class="developer-action" onclick="showSystemInfo()">
+                <span>ⓘ</span>
+                <div>
                     <strong>System Information</strong>
-                    <small>Інформація про застосунок</small>
-                </span>
-                <span class="dev-arrow">›</span>
+                    <small>Інформація про пристрій</small>
+                </div>
             </button>
 
-            <button class="developer-item"
-                    onclick="checkFirebase()">
-                <span class="dev-icon">◈</span>
-                <span>
-                    <strong>Firebase Diagnostics</strong>
-                    <small>Перевірка підключення</small>
-                </span>
-                <span class="dev-arrow">›</span>
+            <button class="developer-action" onclick="showErrorLog()">
+                <span>⌘</span>
+                <div>
+                    <strong>Error Logger</strong>
+                    <small>Журнал помилок JavaScript</small>
+                </div>
             </button>
 
-            <button class="developer-item"
-                    onclick="showErrorLog()">
-                <span class="dev-icon">⌘</span>
-                <span>
-                    <strong>JavaScript Console</strong>
-                    <small>Журнал помилок</small>
-                </span>
-                <span class="dev-arrow">›</span>
-            </button>
-        </div>
-
-        <div class="developer-section">
-            <div class="developer-section-title">
-                DEVELOPMENT
-            </div>
-
-            <button class="developer-item"
-                    onclick="showExperiments()">
-                <span class="dev-icon">⚗</span>
-                <span>
-                    <strong>Experimental Features</strong>
-                    <small>Тестові можливості</small>
-                </span>
-                <span class="dev-arrow">›</span>
+            <button class="developer-action" onclick="clearVVCache()">
+                <span>◈</span>
+                <div>
+                    <strong>Cache Manager</strong>
+                    <small>Очищення кешу платформи</small>
+                </div>
             </button>
 
-            <button class="developer-item"
-                    onclick="showChangelog()">
-                <span class="dev-icon">↻</span>
-                <span>
-                    <strong>Changelog</strong>
-                    <small>Історія оновлень</small>
-                </span>
-                <span class="dev-arrow">›</span>
-            </button>
-
-            <button class="developer-item"
-                    onclick="showEasterEggs()">
-                <span class="dev-icon">✦</span>
-                <span>
-                    <strong>Easter Eggs</strong>
-                    <small>Секрети VideoVortex</small>
-                </span>
-                <span class="dev-arrow">›</span>
+            <button class="developer-action" onclick="copyDiagnostics()">
+                <span>▤</span>
+                <div>
+                    <strong>Export Diagnostics</strong>
+                    <small>Скопіювати звіт</small>
+                </div>
             </button>
         </div>
 
@@ -821,6 +804,7 @@ if ("serviceWorker" in navigator) {
 
     </div>
 </div>
+
 
 <div id="account-modal" class="modal-account-overlay">
   <div class="modal-window">
