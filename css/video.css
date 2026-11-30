@@ -117,8 +117,8 @@ html {
     );
 
     border-radius: 0 0 14px 14px;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: url(#displacementFilter) blur(3px);
+    -webkit-backdrop-filter: url(#displacementFilter) blur(3px);
 }
 
 .controls button {
@@ -1509,6 +1509,12 @@ position: fixed;
             margin-left: 5px;
         }
 .no-liquid-glass .nav-blur {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-filter: none !important;
+  filter: none !important;
+}
+.no-liquid-glass .controls {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   -webkit-filter: none !important;
