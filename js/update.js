@@ -1,5 +1,5 @@
 
-const APP_VERSION = "8.0.0 beta";
+const APP_VERSION = "8.0.1 beta";
 
 function clearLocalStorageExceptAuth() {
     const keepPrefixes = [
