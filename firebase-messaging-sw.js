@@ -16,6 +16,6 @@ const messaging = firebase.messaging();
 messaging.setBackgroundMessageHandler(function(payload) {
   return self.registration.showNotification(payload.notification.title, {
     body: payload.notification.body,
-    icon: "/VideoVortex_logo.ico"
+    icon: "assets/images/logos/VideoVortex_logo.ico"
   });
 });
