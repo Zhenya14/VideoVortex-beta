@@ -442,13 +442,7 @@ button.search-close-btn:hover {
   padding: 8px 10px 10px;
 }
 
-.profile-popover-avatar {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  font-size: 16px;
-  border: 1px solid var(--glass-border-strong);
-}
+
 
 .profile-popover-identity {
   min-width: 0;
@@ -780,10 +774,10 @@ button.search-close-btn:hover {
 
 #mobile-user-avatar-image {
   display: block;
-  width: 19px;
-  height: 19px;
-  min-width: 19px;
-  min-height: 19px;
+  width: 15px;
+  height: 15px;
+  min-width: 15px;
+  min-height: 15px;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -813,6 +807,9 @@ button.search-close-btn:hover {
 }
 
 @media (min-width: 600px) {
+  .profile-popover-avatar {
+  display: none;
+}
   nav.top-navbar {
     top: 8px;
     width: calc(100% - 20px);
@@ -914,6 +911,13 @@ button.search-close-btn:hover {
 }
 
 @media (min-width: 960px) {
+.profile-popover-avatar {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  font-size: 16px;
+  border: 1px solid var(--glass-border-strong);
+}
   .smart-menu, #plus-button {
     display: none !important;
   }
