@@ -383,16 +383,45 @@
 
   function formatDate(dateInput) {
     if (!dateInput) return "";
-    const d = new Date(dateInput);
-    if (isNaN(d.getTime())) return String(dateInput);
+
     const docLang = document.documentElement?.lang || "uk";
-    const dateLocale = docLang === "de" ? "de-DE" : docLang === "en" ? "en-US" : "uk-UA";
+
+    const dateLocale =
+        docLang === "de" ? "de-DE" :
+        docLang === "en" ? "en-US" :
+        "uk-UA";
+
+    let d;
+
+    // Обробка DD.MM.YYYY
+    if (typeof dateInput === "string" &&
+        /^\d{2}\.\d{2}\.\d{4}$/.test(dateInput)) {
+
+        const [day, month, year] = dateInput.split(".").map(Number);
+
+        d = new Date(0);
+        d.setFullYear(year, month - 1, day);
+        d.setHours(0, 0, 0, 0);
+
+        if (
+            d.getFullYear() !== year ||
+            d.getMonth() !== month - 1 ||
+            d.getDate() !== day
+        ) {
+            return "";
+        }
+    } else {
+        d = new Date(dateInput);
+    }
+
+    if (isNaN(d.getTime())) return "";
+
     return d.toLocaleDateString(dateLocale, {
-      year: "numeric",
-      month: "short",
-      day: "numeric"
+        year: "numeric",
+        month: "short",
+        day: "numeric"
     });
-  }
+}
 
   function formatPlayerTime(seconds) {
     if (!seconds || isNaN(seconds)) return "0:00";
