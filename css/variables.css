@@ -12,6 +12,7 @@
   --glass-border-strong: rgba(255, 255, 255, 0.24);
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.18);
   --glass-blur: url(#displacementFilter) blur(3px) saturate(180%);
+  --glass-button: url(#displacementFilter) blur(16px) saturate(185%);
   --bg-overlay: rgba(5, 8, 13, 0.76);
 
   --border-subtle: rgba(255, 255, 255, 0.09);
