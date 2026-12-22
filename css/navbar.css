@@ -325,8 +325,7 @@ button.search-close-btn:hover {
   flex-shrink: 0;
 }
 
-.nav-actions .btn-icon,
-#nav-user-avatar {
+.nav-actions .btn-icon {
   width: var(--nav-control-size);
   height: var(--nav-control-size);
 }
@@ -413,7 +412,13 @@ button.search-close-btn:hover {
   padding: 14px;
   animation: vvDropIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
-
+.profile-popover-avatar {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  font-size: 16px;
+  border: 1px solid var(--glass-border-strong);
+}
 .profile-popover {
   position: fixed;
   top: 74px;
@@ -731,7 +736,6 @@ button.search-close-btn:hover {
 
 .smart-menu button,
 .smart-menu .menu-btn {
-  background-color: transparent;
   border-color: transparent;
   box-shadow: none;
   color: var(--text-secondary);
@@ -807,9 +811,7 @@ button.search-close-btn:hover {
 }
 
 @media (min-width: 600px) {
-  .profile-popover-avatar {
-  display: none;
-}
+
   nav.top-navbar {
     top: 8px;
     width: calc(100% - 20px);
@@ -911,12 +913,9 @@ button.search-close-btn:hover {
 }
 
 @media (min-width: 960px) {
-.profile-popover-avatar {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  font-size: 16px;
-  border: 1px solid var(--glass-border-strong);
+  #nav-user-avatar {
+  width: var(--nav-control-size);
+  height: var(--nav-control-size);
 }
   .smart-menu, #plus-button {
     display: none !important;
