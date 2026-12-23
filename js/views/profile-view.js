@@ -3,7 +3,8 @@
 
   const { el, clear, icon, applyAvatarElement, applyWallpaperElement } = global.VV;
   let activeProfileRefs = [];
-
+  let profileRequestId = 0;
+  
   function tr(key, fallback) {
     const val = global.t?.(key);
     return val && val !== key ? val : fallback;
@@ -38,11 +39,18 @@
     };
     return { blockEl, update };
   }
-
+function createUnavailableNotice(message) {
+    return global.VVComponents.createEmptyNotice(
+      message,
+      "profile-unavailable"
+    );
+  }
   async function openProfile(uid, pushState = true) {
     if (!uid || !global.db) return;
     detachProfileRefs();
 
+    const requestId = ++profileRequestId;
+    
     const container = document.getElementById("spa-profile-content");
     if (!container) return;
 
@@ -57,7 +65,7 @@
     );
 
     const currentUser = global.VVState?.currentUser;
-    const [pubSnap, userSnap, roleSnap] = await Promise.all([
+    const [pubSnap, userSnap, roleSnap, modSnap] = await Promise.all([
       global.db.ref(`publicUsers/${uid}`).once("value").catch(() => null),
       global.db.ref(`users/${uid}`).once("value").catch(() => null),
       currentUser && !currentUser.isAnonymous
@@ -68,14 +76,57 @@
               console.error("Не вдалося перевірити роль модератора:", error);
               return null;
             })
-        : Promise.resolve(null)
+        : Promise.resolve(null),
+      global.db.ref(`moderation/users/${uid}`).once("value").catch(() => null)
     ]);
 
     const profile = { ...(pubSnap?.val() || {}), ...(userSnap?.val() || {}) };
     const isAnonymousProfile = profile.anonymous === true;
-    const displayName = isAnonymousProfile ? "Анонім" : (profile.name || profile.username || "Користувач");
-    const supername = (!isAnonymousProfile && profile.supername) ? `@${profile.supername.replace(/^@/, "")}` : "";
-    const isOwnProfile = Boolean(currentUser && currentUser.uid === uid);
+    if (requestId !== profileRequestId) return;
+const isOwnProfile = Boolean(
+  currentUser && currentUser.uid === uid
+);
+    const accountExists = Boolean(
+      pubSnap?.exists() || userSnap?.exists()
+    );
+
+    
+    const modData = modSnap.val();
+    const frozen = modData.status === "frozen_soft";
+    let isBlocked = false;
+
+    if (accountExists && !isOwnProfile && currentUser) {
+      try {
+        const allowed = await global.VV.canInteractWithUser(
+          currentUser.uid,
+          uid
+        );
+
+        isBlocked = !allowed;
+      } catch (error) {
+        console.error(
+          "Помилка перевірки доступу до профілю:",
+          error
+        );
+      }
+    }
+
+    if (requestId !== profileRequestId) return;
+
+    const isUnavailable = !accountExists || isBlocked;
+
+    const displayName = isUnavailable
+  ? tr("account-not-found", "Акаунт не знайдено")
+  : frozen
+    ? tr("account-frozen", "❄️ Видалений акаунт")
+    : profile.name || profile.username || "Користувач";
+    const supername = isUnavailable
+      ? ("@accountnotfound")
+      : frozen 
+      ? ("")
+      : profile.supername
+      ? `@${profile.supername.replace(/^@/, "")}`
+      : "";
     const role = roleSnap?.val();
     const canModerateUsers = role === "moderator" || role === "owner";
     const isPrivate = profile.privateProfile === true && !isOwnProfile;
@@ -87,19 +138,37 @@
       { className: "profile-nt-banner" },
       el("div", { className: "profile-nt-banner-scrim" })
     );
-    applyWallpaperElement(bannerEl, rawWallpaper);
+    if (!isUnavailable) {
+      applyWallpaperElement(bannerEl, rawWallpaper);
+    }
 
-    const profAvatarEl = el("div", { className: "profile-avatar profile-nt-avatar" });
-    applyAvatarElement(profAvatarEl, {
-      avatarId: isAnonymousProfile ? "" : profile.avatarId,
-      avatarUrl: isAnonymousProfile ? "" : profile.avatar,
-      name: displayName,
-      color: isAnonymousProfile ? "" : profile.color
+    // Аватар профілю
+    const profAvatarEl = el("div", {
+      className:
+        "profile-avatar profile-nt-avatar" +
+        (isUnavailable ? " profile-avatar-unavailable" : "")
     });
 
+    if (isUnavailable) {
+      profAvatarEl.textContent = "❌️";
+      profAvatarEl.style.backgroundColor = `${profile.color}`;
+    } else if (frozen) {
+      profAvatarEl.textContent = "👻";
+      profAvatarEl.style.backgroundColor = `${profile.color}`;
+    } else {
+      applyAvatarElement(profAvatarEl, {
+        avatarId: profile.avatarId,
+        avatarUrl: profile.avatar,
+        name: profile.name || profile.username || "Користувач",
+        color: profile.color
+      });
+    }
+
+    // Статистика
     const statVideos = createStatBlock("videos", 0);
     const statPosts = createStatBlock("posts", 0);
     const statSubs = createStatBlock("subscribers", 0);
+
 
     const isAuthorized = Boolean(global.VVState?.isAuthorized?.());
 
@@ -108,7 +177,11 @@
     subsRef.on(
       "value",
       (snap) => {
+        if(isUnavailable) {
+        statSubs(0);
+        } else {
         statSubs.update(snap.numChildren());
+        }
       },
       () => {}
     );
@@ -135,7 +208,7 @@
         : tr("subscribe", "Підписатися")
     });
     const subscribeBtn =
-      isAuthorized && !isOwnProfile
+      isAuthorized && !isOwnProfile && !isUnavailable
         ? el(
             "button",
             {
@@ -351,7 +424,38 @@
       el("span", { dataset: { i18n: "profile-tab-reposts" }, text: tr("profile-tab-reposts", "Репости") })
     );
 
-    if (!isPrivate) {
+    // Завантаження вмісту профілю
+    if (isUnavailable) {
+      const unavailableMessage = tr(
+        "content-unavailable",
+        "Цей вміст наразі недоступний."
+      );
+
+      videosGrid.appendChild(
+        createUnavailableNotice(unavailableMessage)
+      );
+
+      postsGrid.appendChild(
+        createUnavailableNotice(unavailableMessage)
+      );
+
+      archiveTbody.appendChild(
+        el(
+          "tr",
+          null,
+          el("td", {
+            colspan: "3",
+            text: unavailableMessage
+          })
+        )
+      );
+
+      repostsGrid.appendChild(
+        createUnavailableNotice(unavailableMessage)
+      );
+    } else if (isPrivate) {
+      // Приватний профіль
+    } else {
       const videosRef = global.db
         .ref("videos")
         .orderByChild("authorUid")
@@ -532,7 +636,7 @@
             "h1",
             { className: "profile-name-row", style: { margin: "0" } },
             el("span", { text: displayName }),
-            profile.verifiedBadge ? global.VVComponents.createVerifiedBadge(profile.verifiedBadge) : null
+            isUnavailable && profile.verifiedBadge ? global.VVComponents.createVerifiedBadge(profile.verifiedBadge) : null
           );
           // expose for dynamic header after mount
           container.__vvProfileNameHeading = profileNameHeading;
@@ -579,7 +683,21 @@
     const mainColumn = el(
       "div",
       { className: "profile-nt-main" },
-      isPrivate
+      isUnavailable
+        ? el(
+            "div",
+            { className: "private-notice-card" },
+            icon("lock", 36),
+            el("h3", {
+              style: { margin: "8px 0 6px" },
+              text: tr(
+                "content-unavailable",
+                "Цей вміст наразі недоступний."
+              )
+            })
+          )
+      
+      :isPrivate
         ? el(
             "div",
             { className: "private-notice-card" },
