@@ -309,27 +309,31 @@ let verificationCheckRunning = false;
           });
           return;
         }
-        
+
         e.target.reset();
         resetPasswordFields();
 
-if (!cred.user.emailVerified) {
-  setAuthEnteringState("idle");
+        if (!cred.user.emailVerified) {
+          setAuthEnteringState("idle");
+          setVerificationGate(true, cred.user);
+          global.VV.showToast(
+            "Підтвердіть електронну пошту, щоб продовжити",
+            "warning"
+          );
+          return;
+        }
 
-  e.target.reset();
-  resetPasswordFields();
-
-  setVerificationGate(true, cred.user);
-
-  global.VV.showToast(
-    "Підтвердіть електронну пошту, щоб продовжити",
-    "warning"
-  );
-
-  return;
-}
-
-await completeAuthFlow("Успішний вхід!", "success");
+        await completeAuthFlow("Успішний вхід!", "success");
+      } catch (err) {
+        setAuthEnteringState("idle");
+        global.VVFeedback.notify({
+          scope: "auth",
+          type: "error",
+          message: formatAuthError(err),
+          fields: getAuthErrorFields(err, "login")
+        });
+      }
+    });
 
     function parseBirthdateValue(value) {
       if (!value) return null;
