@@ -131,12 +131,15 @@ let verificationCheckRunning = false;
   }
 
   function clearVerificationGate() {
-    if (verificationPoll) {
-      clearInterval(verificationPoll);
-      verificationPoll = null;
-    }
-    document.getElementById("verification-gate")?.classList.add("hidden");
-    document.body.classList.remove("vv-verification-locked");
+  if (verificationPoll) {
+    clearInterval(verificationPoll);
+    verificationPoll = null;
+  }
+
+  verificationCheckRunning = false;
+
+  document.getElementById("verification-gate")?.classList.add("hidden");
+  document.body.classList.remove("vv-verification-locked");
   }
 
   async function handleEmailVerified() {
@@ -190,16 +193,27 @@ let verificationCheckRunning = false;
   }
 }
   function bindVerificationFocusCheck() {
-    global.addEventListener?.("focus", async () => {
-      if (!verificationPoll) return;
-      const current = global.auth?.currentUser;
-      if (!current) return;
-      try {
-        await current.reload();
-      } catch (_) {}
-      if (current.emailVerified) await handleEmailVerified();
-    });
-  }
+  global.addEventListener?.("focus", async () => {
+    if (!verificationPoll || verificationCheckRunning) return;
+
+    const current = global.auth?.currentUser;
+    if (!current) return;
+
+    verificationCheckRunning = true;
+
+    try {
+      await current.reload();
+
+      if (current.emailVerified) {
+        await handleEmailVerified();
+      }
+    } catch (err) {
+      console.warn("Помилка перевірки email:", err);
+    } finally {
+      verificationCheckRunning = false;
+    }
+  });
+}
 
   function resetPasswordFields() {
     document.querySelectorAll(".password-toggle-btn").forEach((btn) => {
@@ -301,24 +315,21 @@ let verificationCheckRunning = false;
 
 if (!cred.user.emailVerified) {
   setAuthEnteringState("idle");
+
+  e.target.reset();
+  resetPasswordFields();
+
   setVerificationGate(true, cred.user);
+
   global.VV.showToast(
     "Підтвердіть електронну пошту, щоб продовжити",
     "warning"
   );
+
   return;
 }
-        await completeAuthFlow("Успішний вхід!", "success");
-      } catch (err) {
-        setAuthEnteringState("idle");
-        global.VVFeedback.notify({
-          scope: "auth",
-          type: "error",
-          message: formatAuthError(err),
-          fields: getAuthErrorFields(err, "login")
-        });
-      }
-    });
+
+await completeAuthFlow("Успішний вхід!", "success");
 
     function parseBirthdateValue(value) {
       if (!value) return null;
@@ -486,15 +497,32 @@ await fn({ uid });
           }
         }
 
-        await cred.user.sendEmailVerification();
-        e.target.reset();
-        syncParentalConsentUI();
-        resetPasswordFields();
-        setAuthEnteringState("idle");
-        setVerificationGate(true, cred.user);
-        global.VV.showToast(needsParentalApproval && parentEmail
-          ? "Акаунт створено. Лист для схвалення батьків/опікунів надіслано."
-          : "Лист верифікації надіслано на пошту", "success");
+        let verificationSent = false;
+
+try {
+  await cred.user.sendEmailVerification();
+  verificationSent = true;
+} catch (mailError) {
+  console.error(
+    "Не вдалося надіслати лист верифікації:",
+    mailError
+  );
+}
+
+e.target.reset();
+syncParentalConsentUI();
+resetPasswordFields();
+setAuthEnteringState("idle");
+setVerificationGate(true, cred.user);
+
+global.VV.showToast(
+  verificationSent
+    ? needsParentalApproval && parentEmail
+      ? "Акаунт створено. Перевірте пошту батьків/опікунів та свою пошту."
+      : "Лист верифікації надіслано на пошту."
+    : "Акаунт створено, але лист верифікації не вдалося надіслати. Спробуйте повторно.",
+  verificationSent ? "success" : "warning"
+);
       } catch (err) {
         setAuthEnteringState("idle");
         global.VVFeedback.notify({
