@@ -2,6 +2,7 @@
   'use strict';
 
   let verificationPoll = null;
+let verificationCheckRunning = false;
 
   function isMotionReduced() {
     return (
@@ -139,40 +140,55 @@
   }
 
   async function handleEmailVerified() {
-    clearVerificationGate();
-    global.VV.showToast("Електронну пошту підтверджено", "success");
-    global.VVRouter?.navigate?.("home");
-  }
+  clearVerificationGate();
+  global.VV.showToast(
+    "Електронну пошту підтверджено",
+    "success"
+  );
+  global.VVRouter?.navigate?.("home");
+}
 
   function setVerificationGate(show, user) {
-    if (!show) {
-      clearVerificationGate();
-      return;
-    }
+  const modal = document.getElementById("verification-gate");
+  if (!modal) return;
 
-    const gate = document.getElementById("verification-gate");
-    if (!gate) return;
-
-    const emailNode = document.getElementById("verification-email");
-    if (emailNode) emailNode.textContent = user?.email || "";
-    gate.classList.remove("hidden");
-    document.body.classList.add("vv-verification-locked");
-
-    if (!verificationPoll) {
-      verificationPoll = setInterval(async () => {
-        const current = global.auth?.currentUser;
-        if (!current) {
-          clearVerificationGate();
-          return;
-        }
-        try {
-          await current.reload();
-        } catch (_) {}
-        if (current.emailVerified) await handleEmailVerified();
-      }, 4000);
-    }
+  if (!show) {
+    clearVerificationGate();
+    return;
   }
 
+  const emailNode = document.getElementById("verification-email");
+  if (emailNode) emailNode.textContent = user?.email || "";
+
+  modal.classList.remove("hidden");
+  document.body.classList.add("vv-verification-locked");
+
+  if (!verificationPoll) {
+    verificationPoll = setInterval(async () => {
+      const current = global.auth?.currentUser;
+
+      if (!current) {
+        clearVerificationGate();
+        return;
+      }
+
+      if (verificationCheckRunning) return;
+      verificationCheckRunning = true;
+
+      try {
+        await current.reload();
+
+        if (current.emailVerified) {
+          await handleEmailVerified();
+        }
+      } catch (err) {
+        console.warn("Помилка перевірки email:", err);
+      } finally {
+        verificationCheckRunning = false;
+      }
+    }, 4000);
+  }
+}
   function bindVerificationFocusCheck() {
     global.addEventListener?.("focus", async () => {
       if (!verificationPoll) return;
@@ -279,14 +295,19 @@
           });
           return;
         }
-        if (cred.user.email && !cred.user.emailVerified) {
-          setAuthEnteringState("idle");
-          setVerificationGate(true, cred.user);
-          global.VV.showToast("Підтвердьте електронну пошту для доступу", "info");
-          return;
-        }
+        
         e.target.reset();
         resetPasswordFields();
+
+if (!cred.user.emailVerified) {
+  setAuthEnteringState("idle");
+  setVerificationGate(true, cred.user);
+  global.VV.showToast(
+    "Підтвердіть електронну пошту, щоб продовжити",
+    "warning"
+  );
+  return;
+}
         await completeAuthFlow("Успішний вхід!", "success");
       } catch (err) {
         setAuthEnteringState("idle");

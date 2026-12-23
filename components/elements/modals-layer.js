@@ -457,4 +457,107 @@ global.VVElements.createSupportAuthorModal = function () {
   );
 };
 
+global.VVElements.createEmailVerificationModal = function () {
+  return el(
+    "div",
+    {
+      id: "email-verification-modal",
+      className: "vv-modal-backdrop hidden"
+    },
+    el(
+      "div",
+      {
+        className: "vv-modal-card",
+        style: { textAlign: "center" }
+      },
+
+      el("div", {
+        style: {
+          fontSize: "42px",
+          marginBottom: "12px"
+        },
+        text: "✉️"
+      }),
+
+      el("h2", {
+        style: { margin: "0 0 10px" },
+        "data-i18n": "email-verification-title",
+        text: "Підтвердіть електронну пошту"
+      }),
+
+      el("p", {
+        style: {
+          color: "var(--text-secondary)",
+          fontSize: "14px",
+          lineHeight: "1.6",
+          margin: "0 0 20px"
+        },
+        "data-i18n": "email-verification-description",
+        text: "Ми надіслали вам лист із посиланням для підтвердження електронної пошти. Підтвердіть адресу, щоб продовжити користування VideoVortex."
+      }),
+
+      el("div", {
+        id: "email-verification-feedback",
+        className: "vv-inline-feedback hidden"
+      }),
+
+      el(
+        "div",
+        {
+          style: {
+            display: "flex",
+            flexDirection: "column",
+            gap: "10px"
+          }
+        },
+
+        el("button", {
+          type: "button",
+          id: "resend-verification-btn",
+          className: "btn btn-primary",
+          style: { width: "100%" },
+          onClick: () => global.resendVerificationEmail?.()
+        },
+          icon("send"),
+          " ",
+          el("span", {
+            "data-i18n": "resend-verification",
+            text: "Надіслати лист ще раз"
+          })
+        ),
+
+        el("button", {
+          type: "button",
+          id: "verification-logout-btn",
+          className: "btn",
+          style: { width: "100%" },
+          onClick: () => global.logoutFromVerification?.()
+        },
+          icon("logout"),
+          " ",
+          el("span", {
+            "data-i18n": "verification-logout",
+            text: "Вийти"
+          })
+        ),
+
+        el("button", {
+          type: "button",
+          id: "verification-delete-account-btn",
+          className: "btn btn-danger",
+          style: { width: "100%" },
+          onClick: () => global.confirmVerificationAccountDeletion?.()
+        },
+          icon("delete"),
+          " ",
+          el("span", {
+            "data-i18n": "verification-delete-account",
+            text: "Видалити акаунт"
+          })
+        )
+      )
+    )
+  );
+};
+
 })(window);

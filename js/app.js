@@ -701,14 +701,20 @@
 
         global.VVScreenTime.startTracking(user.uid);
         global.VVElements.updateNavigationAuth?.(!!user);
-        const needsVerification = Boolean(user && user.email && !user.emailVerified);
-        global.VVViews.setVerificationGate?.(needsVerification, user);
+        const needsVerification = Boolean(
+  user && user.email && !user.emailVerified
+);
+
+global.VVViews.setVerificationGate?.(needsVerification, user);
         if (needsVerification) {
-          global.VVState.subscribedUids = new Set();
-          syncAuthVisibility(false, Boolean(user));
-          global.VVRouter?.navigate?.("auth");
-          return;
-        }
+  global.VVState.subscribedUids = new Set();
+
+  syncAuthVisibility(false, Boolean(user));
+
+  global.VVViews.setVerificationGate?.(true, user);
+
+  return;
+}
 
         const isAuthorized = global.VVState.isAuthorized();
         syncAuthVisibility(isAuthorized, Boolean(user));
