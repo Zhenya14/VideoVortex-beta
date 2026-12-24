@@ -91,8 +91,8 @@ const isOwnProfile = Boolean(
     );
 
     
-    const modData = modSnap.val();
-    const frozen = modData.status === "frozen_soft";
+    const modData = modSnap?.val();
+    const frozen = modData?.status === "frozen_soft";
     let isBlocked = false;
 
     if (accountExists && !isOwnProfile && currentUser) {
