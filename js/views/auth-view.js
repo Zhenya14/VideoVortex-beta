@@ -130,52 +130,99 @@ let verificationCheckRunning = false;
     global.VVRouter.navigate("home");
   }
 
-  function clearVerificationGate() {
-  if (verificationPoll) {
-    clearInterval(verificationPoll);
-    verificationPoll = null;
+  function ensureVerificationGate() {
+    if (document.getElementById("verification-gate")) return;
+
+    const gate = document.createElement("div");
+    gate.id = "verification-gate";
+    gate.className = "hidden";
+    gate.innerHTML = `
+      <div class="verification-modal vv-modal-card" role="dialog" aria-modal="true" aria-labelledby="verification-title">
+        <div class="verification-icon" aria-hidden="true">✉️</div>
+        <h2 id="verification-title" style="margin: 0 0 10px">Підтвердіть електронну пошту</h2>
+        <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.6; margin: 0 0 12px">
+          Ми надіслали лист із посиланням для підтвердження на адресу
+          <strong id="verification-email"></strong>. Підтвердьте пошту, щоб продовжити користування VideoVortex.
+        </p>
+        <div id="verification-status" class="vv-inline-feedback hidden" role="status"></div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <button type="button" id="resend-verification-btn" class="btn btn-primary" style="width: 100%">Надіслати лист ще раз</button>
+          <button type="button" id="logout-verification-btn" class="btn" style="width: 100%">Вийти</button>
+          <button type="button" id="delete-account-btn" class="btn btn-danger" style="width: 100%">Видалити акаунт</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(gate);
   }
 
-  verificationCheckRunning = false;
+  function clearVerificationGate() {
+    if (verificationPoll) {
+      clearInterval(verificationPoll);
+      verificationPoll = null;
+    }
 
-  document.getElementById("verification-gate")?.classList.add("hidden");
-  document.body.classList.remove("vv-verification-locked");
+    verificationCheckRunning = false;
+
+    document.getElementById("verification-gate")?.classList.add("hidden");
+    document.body.classList.remove("vv-verification-locked");
   }
 
   async function handleEmailVerified() {
-  clearVerificationGate();
-  global.VV.showToast(
-    "Електронну пошту підтверджено",
-    "success"
-  );
-  global.VVRouter?.navigate?.("home");
-}
-
-  function setVerificationGate(show, user) {
-  const modal = document.getElementById("verification-gate");
-  if (!modal) return;
-
-  if (!show) {
     clearVerificationGate();
-    return;
+    global.VV.showToast("Електронну пошту підтверджено", "success");
+    global.VVRouter?.navigate?.("home");
   }
 
-  const emailNode = document.getElementById("verification-email");
-  if (emailNode) emailNode.textContent = user?.email || "";
+  function setVerificationGate(show, user) {
+    if (!show) {
+      clearVerificationGate();
+      return;
+    }
 
-  modal.classList.remove("hidden");
-  document.body.classList.add("vv-verification-locked");
+    ensureVerificationGate();
+    const modal = document.getElementById("verification-gate");
+    if (!modal) return;
 
-  if (!verificationPoll) {
-    verificationPoll = setInterval(async () => {
+    const emailNode = document.getElementById("verification-email");
+    if (emailNode) emailNode.textContent = user?.email || "";
+
+    modal.classList.remove("hidden");
+    document.body.classList.add("vv-verification-locked");
+
+    if (!verificationPoll) {
+      verificationPoll = setInterval(async () => {
+        const current = global.auth?.currentUser;
+
+        if (!current) {
+          clearVerificationGate();
+          return;
+        }
+
+        if (verificationCheckRunning) return;
+        verificationCheckRunning = true;
+
+        try {
+          await current.reload();
+
+          if (current.emailVerified) {
+            await handleEmailVerified();
+          }
+        } catch (err) {
+          console.warn("Помилка перевірки email:", err);
+        } finally {
+          verificationCheckRunning = false;
+        }
+      }, 4000);
+    }
+  }
+
+  function bindVerificationFocusCheck() {
+    global.addEventListener?.("focus", async () => {
+      if (!verificationPoll || verificationCheckRunning) return;
+
       const current = global.auth?.currentUser;
+      if (!current) return;
 
-      if (!current) {
-        clearVerificationGate();
-        return;
-      }
-
-      if (verificationCheckRunning) return;
       verificationCheckRunning = true;
 
       try {
@@ -189,31 +236,8 @@ let verificationCheckRunning = false;
       } finally {
         verificationCheckRunning = false;
       }
-    }, 4000);
+    });
   }
-}
-  function bindVerificationFocusCheck() {
-  global.addEventListener?.("focus", async () => {
-    if (!verificationPoll || verificationCheckRunning) return;
-
-    const current = global.auth?.currentUser;
-    if (!current) return;
-
-    verificationCheckRunning = true;
-
-    try {
-      await current.reload();
-
-      if (current.emailVerified) {
-        await handleEmailVerified();
-      }
-    } catch (err) {
-      console.warn("Помилка перевірки email:", err);
-    } finally {
-      verificationCheckRunning = false;
-    }
-  });
-}
 
   function resetPasswordFields() {
     document.querySelectorAll(".password-toggle-btn").forEach((btn) => {
@@ -268,6 +292,7 @@ let verificationCheckRunning = false;
   }
 
   function initAuthView() {
+    ensureVerificationGate();
     bindPasswordToggles();
 
     document
@@ -550,7 +575,10 @@ global.VV.showToast(
       try {
         await user.sendEmailVerification();
         const status = document.getElementById("verification-status");
-        if (status) status.textContent = "Лист надіслано ще раз. Перевірте пошту.";
+        if (status) {
+          status.textContent = "Лист надіслано ще раз. Перевірте пошту.";
+          status.classList.remove("hidden");
+        }
         global.VV.showToast("Лист верифікації надіслано повторно", "success");
       } catch (err) {
         global.VV.showToast(formatAuthError(err), "error");
