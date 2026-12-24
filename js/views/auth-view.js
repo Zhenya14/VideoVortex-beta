@@ -2,7 +2,7 @@
   'use strict';
 
   let verificationPoll = null;
-let verificationCheckRunning = false;
+  let verificationCheckRunning = false;
 
   function isMotionReduced() {
     return (
@@ -148,7 +148,7 @@ let verificationCheckRunning = false;
         <div style="display: flex; flex-direction: column; gap: 10px">
           <button type="button" id="resend-verification-btn" class="btn btn-primary" style="width: 100%">Надіслати лист ще раз</button>
           <button type="button" id="logout-verification-btn" class="btn" style="width: 100%">Вийти</button>
-          <button type="button" id="delete-account-btn" class="btn btn-danger" style="width: 100%">Видалити акаунт</button>
+          <button type="button" id="verification-delete-account-btn" class="btn btn-danger" style="width: 100%">Видалити акаунт</button>
         </div>
       </div>
     `;
@@ -236,6 +236,62 @@ let verificationCheckRunning = false;
       } finally {
         verificationCheckRunning = false;
       }
+    });
+  }
+
+  function bindVerificationGateActions() {
+    ensureVerificationGate();
+    const gate = document.getElementById("verification-gate");
+    if (!gate || gate.dataset.actionsBound === "true") return;
+    gate.dataset.actionsBound = "true";
+
+    gate.querySelector("#resend-verification-btn")?.addEventListener("click", async () => {
+      const user = global.auth?.currentUser;
+      if (!user) return;
+      try {
+        await user.sendEmailVerification();
+        const status = gate.querySelector("#verification-status");
+        if (status) {
+          status.textContent = "Лист надіслано ще раз. Перевірте пошту.";
+          status.classList.remove("hidden");
+        }
+        global.VV.showToast("Лист верифікації надіслано повторно", "success");
+      } catch (err) {
+        global.VV.showToast(formatAuthError(err), "error");
+      }
+    });
+
+    gate.querySelector("#verification-delete-account-btn")?.addEventListener("click", async () => {
+      const user = global.auth?.currentUser;
+      if (!user) return;
+
+      const ok = await global.VV.showConfirmModal?.({
+        title: "Видалення акаунту",
+        message: "Ця дія назавжди видалить ваш акаунт і всі дані. Ви впевнені?",
+        confirmText: "Видалити назавжди",
+        cancelText: "Скасувати",
+        danger: true
+      });
+      if (!ok) return;
+
+      try {
+        await global.db.ref(`users/${user.uid}`).remove();
+        await global.db.ref(`publicUsers/${user.uid}`).remove();
+        await user.delete();
+        clearVerificationGate();
+        global.VVRouter?.navigate?.("auth");
+        global.VV.showToast("Акаунт видалено", "success");
+      } catch (err) {
+        global.VV.showToast(formatAuthError(err), "error");
+      }
+    });
+
+    gate.querySelector("#logout-verification-btn")?.addEventListener("click", async () => {
+      try {
+        await global.auth?.signOut();
+      } catch (_) {}
+      clearVerificationGate();
+      global.VVRouter?.navigate?.("auth");
     });
   }
 
@@ -509,10 +565,10 @@ let verificationCheckRunning = false;
           try {
             if (global.firebase?.functions) {
               const fn = global.firebase.app()
-  .functions('us-central1')
-  .httpsCallable('sendParentalApprovalEmail');
+                .functions('us-central1')
+                .httpsCallable('sendParentalApprovalEmail');
 
-await fn({ uid });
+              await fn({ uid });
             } else {
               // fallback: trigger HTTPS endpoint if available
               await fetch("https://us-central1-videovortex-235cd.cloudfunctions.net/sendParentalApprovalEmail", {
@@ -528,30 +584,27 @@ await fn({ uid });
 
         let verificationSent = false;
 
-try {
-  await cred.user.sendEmailVerification();
-  verificationSent = true;
-} catch (mailError) {
-  console.error(
-    "Не вдалося надіслати лист верифікації:",
-    mailError
-  );
-}
+        try {
+          await cred.user.sendEmailVerification();
+          verificationSent = true;
+        } catch (mailError) {
+          console.error("Не вдалося надіслати лист верифікації:", mailError);
+        }
 
-e.target.reset();
-syncParentalConsentUI();
-resetPasswordFields();
-setAuthEnteringState("idle");
-setVerificationGate(true, cred.user);
+        e.target.reset();
+        syncParentalConsentUI();
+        resetPasswordFields();
+        setAuthEnteringState("idle");
+        setVerificationGate(true, cred.user);
 
-global.VV.showToast(
-  verificationSent
-    ? needsParentalApproval && parentEmail
-      ? "Акаунт створено. Перевірте пошту батьків/опікунів та свою пошту."
-      : "Лист верифікації надіслано на пошту."
-    : "Акаунт створено, але лист верифікації не вдалося надіслати. Спробуйте повторно.",
-  verificationSent ? "success" : "warning"
-);
+        global.VV.showToast(
+          verificationSent
+            ? needsParentalApproval && parentEmail
+              ? "Акаунт створено. Перевірте пошту батьків/опікунів та свою пошту."
+              : "Лист верифікації надіслано на пошту."
+            : "Акаунт створено, але лист верифікації не вдалося надіслати. Спробуйте повторно.",
+          verificationSent ? "success" : "warning"
+        );
       } catch (err) {
         setAuthEnteringState("idle");
         global.VVFeedback.notify({
@@ -568,58 +621,7 @@ global.VV.showToast(
     });
 
     bindVerificationFocusCheck();
-
-    document.getElementById("resend-verification-btn")?.addEventListener("click", async () => {
-      const user = global.auth?.currentUser;
-      if (!user) return;
-      try {
-        await user.sendEmailVerification();
-        const status = document.getElementById("verification-status");
-        if (status) {
-          status.textContent = "Лист надіслано ще раз. Перевірте пошту.";
-          status.classList.remove("hidden");
-        }
-        global.VV.showToast("Лист верифікації надіслано повторно", "success");
-      } catch (err) {
-        global.VV.showToast(formatAuthError(err), "error");
-      }
-    });
-
-    document.getElementById("delete-account-btn")?.addEventListener("click", async () => {
-      const user = global.auth?.currentUser;
-      if (!user) return;
-      try {
-        await global.db.ref(`users/${user.uid}`).remove();
-        await global.db.ref(`publicUsers/${user.uid}`).remove();
-        await user.delete();
-        clearVerificationGate();
-        global.VVRouter?.navigate?.("auth");
-        global.VV.showToast("Акаунт видалено", "success");
-      } catch (err) {
-        global.VV.showToast(formatAuthError(err), "error");
-      }
-    });
- document.getElementById("verification-delete-account-btn")?.addEventListener("click", async () => {
-      const user = global.auth?.currentUser;
-      if (!user) return;
-      try {
-        await global.db.ref(`users/${user.uid}`).remove();
-        await global.db.ref(`publicUsers/${user.uid}`).remove();
-        await user.delete();
-        clearVerificationGate();
-        global.VVRouter?.navigate?.("auth");
-        global.VV.showToast("Акаунт видалено", "success");
-      } catch (err) {
-        global.VV.showToast(formatAuthError(err), "error");
-      }
-    });
- document.getElementById("logout-verification-btn")?.addEventListener("click", async () => {
-      try {
-        await global.auth?.signOut();
-      } catch (_) {}
-      clearVerificationGate();
-      global.VVRouter?.navigate?.("auth");
-    });
+    bindVerificationGateActions();
 
     document.getElementById("reset-password-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
