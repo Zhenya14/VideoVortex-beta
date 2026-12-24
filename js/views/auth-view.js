@@ -588,11 +588,6 @@ global.VV.showToast(
     document.getElementById("delete-account-btn")?.addEventListener("click", async () => {
       const user = global.auth?.currentUser;
       if (!user) return;
-      const confirmed =
-        typeof global.confirm === "function"
-          ? global.confirm("Видалити акаунт? Цю дію не можна скасувати.")
-          : true;
-      if (!confirmed) return;
       try {
         await global.db.ref(`users/${user.uid}`).remove();
         await global.db.ref(`publicUsers/${user.uid}`).remove();
@@ -604,8 +599,21 @@ global.VV.showToast(
         global.VV.showToast(formatAuthError(err), "error");
       }
     });
-
-    document.getElementById("logout-verification-btn")?.addEventListener("click", async () => {
+ document.getElementById("verification-delete-account-btn")?.addEventListener("click", async () => {
+      const user = global.auth?.currentUser;
+      if (!user) return;
+      try {
+        await global.db.ref(`users/${user.uid}`).remove();
+        await global.db.ref(`publicUsers/${user.uid}`).remove();
+        await user.delete();
+        clearVerificationGate();
+        global.VVRouter?.navigate?.("auth");
+        global.VV.showToast("Акаунт видалено", "success");
+      } catch (err) {
+        global.VV.showToast(formatAuthError(err), "error");
+      }
+    });
+ document.getElementById("logout-verification-btn")?.addEventListener("click", async () => {
       try {
         await global.auth?.signOut();
       } catch (_) {}
