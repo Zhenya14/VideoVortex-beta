@@ -85,6 +85,7 @@
         "div",
         {
           className: "vv-modal-backdrop",
+          style: { zIndex: "100000" },
           onClick: (e) => {
             if (e.target === backdrop) close(false);
           }
