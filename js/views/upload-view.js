@@ -954,10 +954,21 @@ function initUploadView() {
         contentType: "video"
       };
 
-      await global.db.ref().update({
-        [`videos/${videoKey}`]: videoData,
-        [`feed/videos/${videoKey}`]: feedData
-      });
+      // Спочатку створюємо основний запис
+await videoRef.set(videoData);
+
+// Потім створюємо запис у стрічці
+try {
+  await global.db.ref(`feed/videos/${videoKey}`).set(feedData);
+} catch (feedError) {
+  // Якщо запис у стрічку не вдався,
+  // видаляємо основний запис
+  await videoRef.remove().catch(cleanupError => {
+    console.error("Video rollback error:", cleanupError);
+  });
+
+  throw feedError;
+}
       e.target.reset();
       banduraFields?.classList.add("hidden");
 
@@ -1071,10 +1082,21 @@ const photoRef = global.db.ref("photos").push();
           contentType: "photo"
       };
 
-      await global.db.ref().update({
-        [`videos/${photoKey}`]: photoData,
-        [`feed/photos/${photoKey}`]: feedData
-      });
+      // Спочатку створюємо основний запис
+await photoRef.set(photoData);
+
+// Потім створюємо запис у стрічці
+try {
+  await global.db.ref(`feed/photos/${photoKey}`).set(feedData);
+} catch (feedError) {
+  // Якщо запис у стрічку не вдався,
+  // видаляємо основний запис
+  await photoRef.remove().catch(cleanupError => {
+    console.error("Photo rollback error:", cleanupError);
+  });
+
+  throw feedError;
+}
       
       e.target.reset();
 
