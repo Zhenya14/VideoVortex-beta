@@ -20,16 +20,7 @@
   ];
 
   function pickSolidColor(seed) {
-    if (!seed) {
       return SOLID_COLORS[Math.floor(Math.random() * SOLID_COLORS.length)];
-    }
-    const str = String(seed);
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-      hash = (hash << 5) - hash + str.charCodeAt(i);
-      hash |= 0;
-    }
-    return SOLID_COLORS[Math.abs(hash) % SOLID_COLORS.length];
   }
 
   function sanitizeSolidColor(colorValue, seed) {
