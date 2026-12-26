@@ -58,6 +58,7 @@
   authorUid: video.authorUid || '',
   publishDate: video.publishDate || '',
   title: video.title || '',
+  url: video.url || '',
   views: Number(video.views) || 0,
   boostCount: Number(video.boostCount) || 0,
   thumbnail: video.thumbnail || '',

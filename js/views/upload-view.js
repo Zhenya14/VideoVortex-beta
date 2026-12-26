@@ -895,7 +895,11 @@ function initUploadView() {
       }
 
       // Публікація у Realtime Database
-      await global.db.ref("videos").push({
+      const videoRef = global.db.ref("videos").push();
+      const videoKey = videoRef.key;
+      if (!videoKey) throw new Error("Не вдалося створити ключ відео.");
+
+      const videoData = {
         title,
         description: desc,
         url: videoUrl,
@@ -928,8 +932,32 @@ function initUploadView() {
         expiresAt: autoDelete24h ? Date.now() + 86400000 : null,
         banduraExtra,
         publishDate: new Date().toISOString()
-      });
+      };
+      const feedData = {
+        title: videoData.title,
+        url: videoData.url,
+        thumbnail: videoData.thumbnail,
+        author: videoData.author,
+        authorUid: videoData.authorUid,
+        authorAvatar: videoData.authorAvatar,
+        authorColor: videoData.authorColor,
+        views: videoData.views,
+        boostCount: videoData.boostCount,
+        private: videoData.private,
+        nsfw: videoData.nsfw,
+        domainRestrict: videoData.domainRestrict,
+        disabledComments: videoData.disabledComments,
+        autoDelete24h: videoData.autoDelete24h,
+        expiresAt: videoData.expiresAt,
+        banduraExtra: videoData.banduraExtra,
+        publishDate: videoData.publishDate,
+        contentType: "video"
+      };
 
+      await global.db.ref().update({
+        [`videos/${videoKey}`]: videoData,
+        [`feed/videos/${videoKey}`]: feedData
+      });
       e.target.reset();
       banduraFields?.classList.add("hidden");
 
@@ -1010,8 +1038,11 @@ function initUploadView() {
         currentUserData?.name ||
         currentUser.email?.split("@")[0] ||
         "Користувач";
+const photoRef = global.db.ref("photos").push();
+      const photoKey = photoRef.key;
+      if (!photoKey) throw new Error("Не вдалося створити ключ фото.");
 
-      await global.db.ref("photos").push({
+      const photoData = {
         title,
         description: desc,
         images: urls,
@@ -1028,8 +1059,23 @@ function initUploadView() {
         email: currentUser.email || "",
         publishDate: new Date().toISOString(),
         views: 0
-      });
+      };
+      const feedData = {
+          authorAvatar: photoData.authorAvatar,
+          author: photoData.author,
+          description: photoData.description,
+          authorUid: photoData.authorUid || '',
+          publishDate: photoData.publishDate,
+          title: photoData.title,
+          url: photoData.url,
+          contentType: "photo"
+      };
 
+      await global.db.ref().update({
+        [`videos/${photoKey}`]: photoData,
+        [`feed/photos/${photoKey}`]: feedData
+      });
+      
       e.target.reset();
 
       global.VVFeedback.clear("upload-photo");
