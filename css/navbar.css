@@ -776,6 +776,13 @@ button.search-close-btn:hover {
   flex-direction: row;
 }
 
+@media (max-width: 599.98px) {
+  #nav-profile-btn,
+  #nav-dynamic-avatar {
+    display: none !important;
+  }
+}
+
 #mobile-user-avatar-image {
   display: block;
   width: 15px;

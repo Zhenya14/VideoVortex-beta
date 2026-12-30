@@ -699,7 +699,7 @@
       global.auth.onAuthStateChanged((user) => {
         global.VVState.currentUser = user;
 
-        global.VVScreenTime.startTracking(user.uid);
+        global.VVScreenTime.startTracking(user?.uid);
         global.VVElements.updateNavigationAuth?.(!!user);
         const needsVerification = Boolean(
   user && user.email && !user.emailVerified

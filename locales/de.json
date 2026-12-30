@@ -247,5 +247,7 @@
 "freeze-user": "Benutzer einfrieren",
 "unfreeze-user": "Benutzer auftauen",
 "user-frozen": "Benutzer eingefroren",
-"user-unfrozen": "Benutzer aufgetaut"
+"user-unfrozen": "Benutzer aufgetaut",
+"about-me": "Über mich",
+"about-me-placeholder": "Erzähl etwas über dich (bis zu 300 Zeichen)..."
 }

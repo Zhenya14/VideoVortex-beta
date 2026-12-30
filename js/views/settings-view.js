@@ -38,6 +38,15 @@
   }
 
   function initSettingsPickers() {
+    const bioInput = document.getElementById("settings-bio");
+    const bioCounter = document.getElementById("settings-bio-counter");
+    if (bioInput && bioCounter && bioInput.dataset.boundCounter !== "true") {
+      bioInput.dataset.boundCounter = "true";
+      const update = () => { bioCounter.textContent = `${String(bioInput.value || "").length}/300`; };
+      bioInput.addEventListener("input", update);
+      update();
+    }
+
     const colorGrid = document.getElementById("settings-color-picker");
     if (colorGrid) {
       clear(colorGrid);
@@ -280,6 +289,7 @@
     const inputPrivate = document.getElementById("settings-private-profile");
     const inputAnonymous = document.getElementById("settings-anonymous-profile");
     const inputSecondName = document.getElementById("settings-second-channel");
+    const inputBio = document.getElementById("settings-bio");
 
     if (inputName) inputName.value = currentUserData.name || "";
     if (inputSuper) inputSuper.value = currentUserData.supername || "";
@@ -292,6 +302,11 @@
     if (inputPrivate) inputPrivate.checked = Boolean(currentUserData.privateProfile);
     if (inputAnonymous) inputAnonymous.checked = Boolean(currentUserData.anonymous);
     if (inputSecondName) inputSecondName.value = currentUserData.channels?.second?.name || "";
+    if (inputBio) {
+      inputBio.value = String(currentUserData.bio || currentUserData.description || "").slice(0, 300);
+      const counter = document.getElementById("settings-bio-counter");
+      if (counter) counter.textContent = `${inputBio.value.length}/300`;
+    }
 
     const colorGrid = document.getElementById("settings-color-picker");
     if (colorGrid) {
@@ -704,6 +719,7 @@ if (liquidGlassCheck) {
 
       const name = document.getElementById("settings-name")?.value.trim() || "";
       const supername = document.getElementById("settings-supername")?.value.trim() || "";
+      const bio = String(document.getElementById("settings-bio")?.value || "").trim().slice(0, 300);
       const birthdate = document.getElementById("settings-birthdate")?.value || "";
       const privateProfile = Boolean(
         document.getElementById("settings-private-profile")?.checked
@@ -730,6 +746,11 @@ if (liquidGlassCheck) {
         if (supername !== (currentUserData.supername || "")) {
           userUpdates.supername = supername;
           publicUpdates.supername = supername;
+        }
+        const storedBio = String(currentUserData.bio || currentUserData.description || "");
+        if (bio !== storedBio) {
+          userUpdates.bio = bio;
+          publicUpdates.bio = bio;
         }
         // Дата народження не змінюється після реєстрації (дозволяємо лише одноразове заповнення, якщо поле порожнє).
         const normalizedStoredBirth = formatBirthdateForDisplay(currentUserData.birthdate || "");
@@ -1125,6 +1146,7 @@ global.VV.showToast("Не вдалося експортувати комента
       if (!ok) return;
 
       try {
+        await global.VVViews.deleteUserVideos?.(currentUser.uid);
         await global.db.ref(`users/${currentUser.uid}`).remove();
         await global.db.ref(`publicUsers/${currentUser.uid}`).remove();
         await currentUser.delete();

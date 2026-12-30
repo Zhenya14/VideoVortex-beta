@@ -207,6 +207,7 @@ const isOwnProfile = Boolean(
         ? tr("subscribed", "Ви підписані")
         : tr("subscribe", "Підписатися")
     });
+    const subNewBadge = el("span", { className: "vv-new-badge inline", text: "NEW" });
     const subscribeBtn =
       isAuthorized && !isOwnProfile && !isUnavailable
         ? el(
@@ -224,7 +225,8 @@ const isOwnProfile = Boolean(
               }
             },
             icon("notifications_active"),
-            subTextEl
+            subTextEl,
+            subNewBadge
           )
         : null;
 

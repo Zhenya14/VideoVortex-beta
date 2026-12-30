@@ -247,5 +247,7 @@
 "freeze-user": "Freeze User",
 "unfreeze-user": "Unfreeze User",
 "user-frozen": "User Frozen",
-"user-unfrozen": "User Unfrozen"
+"user-unfrozen": "User Unfrozen",
+"about-me": "About me",
+"about-me-placeholder": "Tell a little about yourself (up to 300 characters)..."
 }

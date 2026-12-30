@@ -18,7 +18,7 @@
     );
   }
 
-  function buildSidebarButton(tabId, iconName, i18nKey, labelText, isActive) {
+  function buildSidebarButton(tabId, iconName, i18nKey, labelText, isActive, showNewBadge = false) {
     return el(
       "button",
       {
@@ -27,7 +27,8 @@
         dataset: { settingsTab: tabId }
       },
       icon(iconName),
-      el("span", { "data-i18n": i18nKey, text: labelText })
+      el("span", { "data-i18n": i18nKey, text: labelText }),
+      showNewBadge ? el("span", { className: "vv-new-badge", text: "NEW" }) : null
     );
   }
 
@@ -128,6 +129,7 @@
                 "tune",
                 "settings-nav-general",
                 "Інтерфейс і плеєр",
+                true,
                 true
               )
             ),
@@ -211,7 +213,8 @@
                   el("span", {
                     "data-i18n": "settings-interface-player",
                     text: "Налаштування інтерфейсу та плеєра"
-                  })
+                  }),
+                  el("span", { className: "vv-new-badge", text: "NEW" })
                 ),
 
                 el(
@@ -518,6 +521,41 @@
                       )
                     ),
 
+                    // Про себе
+                    el(
+                      "div",
+                      { className: "form-row" },
+
+                      el(
+                        "label",
+                        {
+                          for: "settings-bio",
+                          style: { display: "inline-flex", alignItems: "center", gap: "6px" }
+                        },
+                        el("span", { "data-i18n": "about-me", text: "Про себе" }),
+                        el("span", { className: "vv-new-badge", text: "NEW" })
+                      ),
+
+                      el("textarea", {
+                        id: "settings-bio",
+                        maxlength: "300",
+                        rows: "3",
+                        "data-i18n-placeholder": "about-me-placeholder",
+                        placeholder: "Розкажіть трохи про себе..."
+                      }),
+
+                      el("div", {
+                        id: "settings-bio-counter",
+                        style: {
+                          fontSize: "12px",
+                          color: "var(--text-muted)",
+                          textAlign: "right",
+                          marginTop: "-2px"
+                        },
+                        text: "0/300"
+                      })
+                    ),
+
                     // Другий канал і дата народження
                     el(
                       "div",
@@ -682,10 +720,12 @@
                       "div",
                       { className: "form-row" },
 
-                      el("label", {
-                        "data-i18n": "profile-color",
-                        text: "Колір профілю"
-                      }),
+                      el(
+                        "label",
+                        { style: { display: "inline-flex", alignItems: "center", gap: "6px" } },
+                        el("span", { "data-i18n": "profile-color", text: "Колір профілю" }),
+                        el("span", { className: "vv-new-badge", text: "NEW" })
+                      ),
 
                       el("div", {
                         id: "settings-color-picker",

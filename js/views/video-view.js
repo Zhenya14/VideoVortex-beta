@@ -638,6 +638,7 @@
         ? global.t?.("subscribed") || "Ви підписані"
         : global.t?.("subscribe") || "Підписатися"
     });
+    const subNewBadge = el("span", { className: "vv-new-badge inline", text: "NEW" });
     const channelSubscribeBtn =
       isAuthorized && video.authorUid && currentUser && currentUser.uid !== video.authorUid
         ? el(
@@ -655,7 +656,8 @@
                   : global.t?.("subscribe") || "Підписатися";
               }
             },
-            subLabel
+            subLabel,
+            subNewBadge
           )
         : null;
 
