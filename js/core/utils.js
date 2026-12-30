@@ -143,6 +143,13 @@
     if (imageBlobCache.has(trimmed)) return imageBlobCache.get(trimmed);
     if (pendingImageLoads.has(trimmed)) return pendingImageLoads.get(trimmed);
 
+    // Cross-origin media (e.g. Firebase Storage URLs with tokens) must be loaded
+    // by <img>/CSS directly — a CORS fetch fails and spams the console.
+    try {
+      const parsed = new global.URL(trimmed, global.location.href);
+      if (parsed.origin !== global.location.origin) return trimmed;
+    } catch (e) {}
+
     const task = (async () => {
       try {
         if (typeof global.caches !== "undefined") {

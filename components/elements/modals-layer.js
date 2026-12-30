@@ -181,12 +181,37 @@
         el("span", { text: label })
       );
 
+    const statusRow = (labelText, valueId) =>
+      el(
+        "div",
+        { className: "vv-dev-row" },
+        el("span", { text: labelText }),
+        el("strong", {
+          id: valueId,
+          className: "vv-dev-pending",
+          text: "Не перевірено"
+        })
+      );
+
+    const toolButton = (id, glyph, title, subtitle) =>
+      el(
+        "button",
+        { type: "button", id, className: "vv-dev-action" },
+        el("span", { className: "vv-dev-action-icon", text: glyph }),
+        el(
+          "div",
+          {},
+          el("strong", { text: title }),
+          el("small", { text: subtitle })
+        )
+      );
+
     return el(
       "div",
       { id: "developer-center-modal", className: "vv-modal-backdrop hidden" },
       el(
         "div",
-        { className: "vv-modal-card" },
+        { className: "vv-modal-card vv-dev-card" },
         el(
           "div",
           { className: "section-header" },
@@ -195,7 +220,8 @@
             { className: "section-title" },
             icon("developer_mode"),
             " ",
-            el("span", { text: "Developer Center" })
+            el("span", { text: "Developer Center" }),
+            el("span", { className: "vv-dev-tag", text: "DEV" })
           ),
           el(
             "button",
@@ -209,7 +235,7 @@
         }),
         el(
           "div",
-          { style: { marginBottom: "18px" } },
+          { className: "vv-dev-block" },
           infoRow("Версія", "dev-version", global.VVUpdate?.APP_VERSION || ""),
           infoRow("Користувач", "dev-uid", "—"),
           infoRow("Статус", "dev-status", "—"),
@@ -217,11 +243,48 @@
         ),
         el(
           "div",
-          { style: { display: "flex", flexWrap: "wrap", gap: "8px" } },
-          devButton("dev-sync-version-btn", "sync", "Синхронізувати версію"),
-          devButton("dev-reset-update-btn", "restart_alt", "Скинути оновлення"),
-          devButton("dev-clear-storage-btn", "delete_sweep", "Очистити дані", "btn btn-danger"),
-          devButton("dev-reload-btn", "refresh", "Перезавантажити", "btn btn-primary")
+          { className: "vv-dev-section" },
+          el(
+            "div",
+            { className: "vv-dev-section-head" },
+            el("h4", { text: "SYSTEM STATUS" }),
+            el(
+              "button",
+              { type: "button", id: "dev-run-diagnostics-btn", className: "btn" },
+              icon("play_arrow"),
+              el("span", { text: "Перевірити все" })
+            )
+          ),
+          statusRow("Інтернет", "dev-internet"),
+          statusRow("Realtime Database", "dev-database"),
+          statusRow("Authentication", "dev-auth"),
+          statusRow("Storage", "dev-storage")
+        ),
+        el(
+          "div",
+          { className: "vv-dev-section" },
+          el("h4", { text: "DEVELOPER TOOLS" }),
+          el(
+            "div",
+            { className: "vv-dev-tools" },
+            toolButton("dev-system-info-btn", "ⓘ", "System Information", "Інформація про пристрій"),
+            toolButton("dev-error-log-btn", "⌘", "Error Logger", "Журнал помилок JavaScript"),
+            toolButton("dev-cache-btn", "◈", "Cache Manager", "Очищення кешу платформи"),
+            toolButton("dev-export-diagnostics-btn", "▤", "Export Diagnostics", "Скопіювати звіт")
+          )
+        ),
+        el(
+          "div",
+          { className: "vv-dev-section" },
+          el("h4", { text: "MAINTENANCE" }),
+          el(
+            "div",
+            { style: { display: "flex", flexWrap: "wrap", gap: "8px" } },
+            devButton("dev-sync-version-btn", "sync", "Синхронізувати версію"),
+            devButton("dev-reset-update-btn", "restart_alt", "Скинути оновлення"),
+            devButton("dev-clear-storage-btn", "delete_sweep", "Очистити дані", "btn btn-danger"),
+            devButton("dev-reload-btn", "refresh", "Перезавантажити", "btn btn-primary")
+          )
         )
       )
     );

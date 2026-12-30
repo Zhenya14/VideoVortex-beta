@@ -312,6 +312,7 @@
       document.getElementById("dev-status").textContent =
         global.VVState?.currentModerationStatus || "—";
       modal.classList.remove("hidden");
+      void global.VVDeveloperCenter?.runDiagnostics({ silent: true });
     };
 
     versionNode.addEventListener("click", () => {

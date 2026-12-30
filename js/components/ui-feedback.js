@@ -45,14 +45,27 @@
       const danger = Boolean(opts.danger);
 
       let backdrop = null;
+      let closed = false;
       const close = (result) => {
-        if (backdrop) backdrop.remove();
+        if (closed) return;
+        closed = true;
+        document.removeEventListener("keydown", handleKeydown);
+        backdrop?.remove();
         resolve(result);
+      };
+
+      const handleKeydown = (e) => {
+        if (e.key === "Escape") close(false);
       };
 
       const cancelBtn = el(
         "button",
-        { type: "button", className: "btn", onClick: () => close(false) },
+        {
+          type: "button",
+          className: "btn",
+          style: { width: "100%" },
+          onClick: () => close(false)
+        },
         cancelText
       );
       const confirmBtn = el(
@@ -60,6 +73,7 @@
         {
           type: "button",
           className: `btn ${danger ? "btn-danger" : "btn-primary"}`,
+          style: { width: "100%" },
           onClick: () => close(true)
         },
         confirmText
@@ -67,15 +81,29 @@
 
       const card = el(
         "div",
-        { className: "vv-modal-card" },
-        el("h3", { style: { margin: "0 0 10px", fontSize: "18px" }, text: title }),
+        {
+          className: "vv-modal-card",
+          role: "dialog",
+          "aria-modal": "true",
+          "aria-labelledby": "vv-confirm-title"
+        },
+        el("h3", {
+          id: "vv-confirm-title",
+          style: { margin: "0 0 10px", fontSize: "18px", textAlign: "center" },
+          text: title
+        }),
         el("p", {
-          style: { margin: "0 0 20px", color: "var(--text-secondary)", fontSize: "14px" },
+          style: {
+            margin: "0 0 20px",
+            color: "var(--text-secondary)",
+            fontSize: "14px",
+            textAlign: "center"
+          },
           text: message
         }),
         el(
           "div",
-          { style: { display: "flex", justifyContent: "flex-end", gap: "10px" } },
+          { style: { display: "flex", flexDirection: "column", gap: "10px" } },
           cancelBtn,
           confirmBtn
         )
@@ -94,6 +122,8 @@
       );
 
       document.body.appendChild(backdrop);
+      document.addEventListener("keydown", handleKeydown);
+      confirmBtn.focus();
     });
   }
 
