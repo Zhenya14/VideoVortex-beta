@@ -148,3 +148,150 @@ body.vv-holiday-banner-active nav.top-navbar.is-pinned {
     transition: none;
   }
 }
+
+/* 🎆 Феєрверки 1 січня */
+.vv-fireworks-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 45%, rgba(20, 28, 66, .72), rgba(4, 8, 20, .92));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  overflow: hidden;
+  animation: vvFireworksIn .35s ease both;
+}
+
+.vv-fireworks-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.vv-firework-ring {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  opacity: .8;
+  animation: vvFireworkRing .95s ease-out forwards;
+}
+
+.vv-firework-spark {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: var(--spark-color, #fbbf24);
+  box-shadow: 0 0 10px 2px var(--spark-color, #fbbf24);
+  animation: vvFireworkSpark 1.05s cubic-bezier(.16, .8, .35, 1) forwards;
+}
+
+.vv-fireworks-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 520px;
+  padding: 36px 24px 32px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 26px;
+  background: rgba(10, 16, 36, .46);
+  box-shadow: 0 20px 70px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .12);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #ffffff;
+}
+
+.vv-fireworks-year {
+  font-size: clamp(72px, 19vw, 136px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.04em;
+  background: linear-gradient(120deg, #fde68a 5%, #fbbf24 30%, #f472b6 62%, #7dd3fc 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 26px rgba(251, 191, 36, .48));
+  animation: vvFireworksYearGlow 2.6s ease-in-out infinite alternate;
+}
+
+.vv-fireworks-title {
+  margin-top: 10px;
+  font-size: clamp(20px, 5vw, 28px);
+  font-weight: 700;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .4);
+}
+
+.vv-fireworks-subtitle {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, .84);
+}
+
+.vv-fireworks-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, .24);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .14);
+  color: #ffffff;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color .18s ease, transform .18s ease;
+}
+
+.vv-fireworks-close:hover {
+  background: rgba(255, 255, 255, .28);
+  transform: scale(1.06);
+}
+
+.vv-fireworks-close:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+@keyframes vvFireworksIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes vvFireworkRing {
+  0% { transform: scale(.4); opacity: .9; }
+  100% { transform: scale(10); opacity: 0; }
+}
+
+@keyframes vvFireworkSpark {
+  0% { transform: translate(0, 0) scale(1.15); opacity: 1; }
+  75% { opacity: .9; }
+  100% { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(0); opacity: 0; }
+}
+
+@keyframes vvFireworksYearGlow {
+  from { filter: drop-shadow(0 0 18px rgba(251, 191, 36, .35)); }
+  to { filter: drop-shadow(0 0 36px rgba(244, 114, 182, .65)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vv-fireworks-overlay,
+  .vv-fireworks-year,
+  .vv-firework-ring,
+  .vv-firework-spark {
+    animation: none !important;
+  }
+}

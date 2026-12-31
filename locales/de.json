@@ -252,8 +252,8 @@
   "about-me-placeholder": "Erzähl etwas über dich (bis zu 300 Zeichen)...",
   "holiday-dec30-title": "Neujahr steht vor der Tür!",
   "holiday-dec30-text": "Das Fest ist ganz nah! Mach dich bereit für einen glänzenden Silvesterabend mit VideoVortex ✨",
-  "holiday-jan1-title": "Frohes Neues Jahr!",
-  "holiday-jan1-text": "Möge das neue Jahr Freude, Inspiration, neue Möglichkeiten und unvergessliche Momente mit VideoVortex bringen ❄️",
+  "holiday-jan1-title": "Frohes Neues Jahr {year}!",
+  "holiday-jan1-text": "Möge {year} Freude, Inspiration, neue Möglichkeiten und unvergessliche Momente mit VideoVortex bringen ❄️",
   "holiday-feb14-title": "Alles Liebe zum Valentinstag!",
   "holiday-feb14-text": "Mögen deine Liebsten immer an deiner Seite sein und dein Herz voller Wärme sein 💝",
   "holiday-mar8-title": "Frohen Internationalen Frauentag!",
@@ -266,5 +266,8 @@
   "holiday-aug24-text": "Frieden, Einheit und eine helle Zukunft für unser Land. Ehre der Ukraine! 💙💛",
   "holiday-banner-close": "Banner schließen",
   "holiday-dec31-title": "Frohen Silvesterabend!",
-  "holiday-dec31-text": "Heute verabschieden wir uns vom alten Jahr. Möge morgen Freude, Frieden, Inspiration und unvergessliche Momente mit VideoVortex bringen 🎆"
+  "holiday-dec31-text": "Heute verabschieden wir uns vom alten Jahr. Möge morgen Freude, Frieden, Inspiration und unvergessliche Momente mit VideoVortex bringen 🎆",
+  "fireworks-title": "Frohes Neues Jahr {year}!",
+  "fireworks-subtitle": "Möge der Himmel leuchten und das Jahr glücklich sein! ✨",
+  "fireworks-close": "Schließen"
 }
