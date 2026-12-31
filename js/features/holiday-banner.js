@@ -74,9 +74,11 @@
 
   function syncBannerHeight() {
     if (!currentBanner || !document.body) return;
+    // offsetTop/offsetHeight не залежать від transform анімації появи —
+    // навігація завжди зміщується від нижнього краю плаваючого банера.
     document.body.style.setProperty(
       "--vv-holiday-banner-h",
-      `${Math.ceil(currentBanner.getBoundingClientRect().height)}px`
+      `${Math.ceil(currentBanner.offsetTop + currentBanner.offsetHeight)}px`
     );
   }
 
