@@ -277,7 +277,7 @@
               el("label", {
                 for: "photo-files-input",
                 "data-i18n": "photo-files",
-                text: "Зображення (до 10 фото)"
+                text: "Зображення (до 20 фото)"
               }),
               el("input", {
                 type: "file",

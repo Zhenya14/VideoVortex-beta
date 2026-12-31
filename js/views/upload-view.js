@@ -1,6 +1,8 @@
 (function (global) {
   'use strict';
 
+  const MAX_PHOTOS_PER_POST = 20;
+
   
 async function generateVideoDescription(button) {
   const titleInput = document.getElementById("video-title-input");
@@ -425,7 +427,7 @@ function initUploadView() {
     try {
       const urls = [];
 
-      for (let i = 0; i < Math.min(files.length, 10); i++) {
+      for (let i = 0; i < Math.min(files.length, MAX_PHOTOS_PER_POST); i++) {
         const f = files[i];
 
         const ref = global.storage.ref(
@@ -995,7 +997,7 @@ function initUploadView() {
     try {
       const urls = [];
 
-      for (let i = 0; i < Math.min(files.length, 10); i++) {
+      for (let i = 0; i < Math.min(files.length, MAX_PHOTOS_PER_POST); i++) {
         const f = files[i];
 
         const ref = global.storage.ref(
