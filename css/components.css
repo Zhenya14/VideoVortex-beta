@@ -1076,6 +1076,54 @@ body.vv-verification-locked {
   margin: 0;
 }
 
+.vv-dev-maintenance {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.vv-dev-btn,
+#dev-run-diagnostics-btn {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+  background-color: var(--glass-bg-strong);
+  border: 1px solid var(--border-subtle);
+  color: var(--foreground);
+}
+
+.vv-dev-btn:hover,
+#dev-run-diagnostics-btn:hover {
+  background-color: var(--glass-bg-hover);
+  border-color: var(--border-strong);
+}
+
+.vv-dev-btn.btn-danger,
+.vv-dev-btn.btn-primary,
+#dev-run-diagnostics-btn.btn-danger,
+#dev-run-diagnostics-btn.btn-primary {
+  background-color: var(--glass-bg-strong);
+  border: 1px solid var(--border-subtle);
+  color: var(--foreground);
+}
+
+.vv-dev-btn.btn-danger:hover,
+.vv-dev-btn.btn-primary:hover,
+#dev-run-diagnostics-btn.btn-danger:hover,
+#dev-run-diagnostics-btn.btn-primary:hover {
+  background-color: var(--glass-bg-hover);
+  border-color: var(--border-strong);
+  color: var(--foreground);
+}
+
+.vv-dev-btn-compact {
+  width: auto;
+  min-height: 38px;
+  white-space: nowrap;
+}
+
 .vv-dev-row {
   display: flex;
   align-items: center;
@@ -1172,7 +1220,17 @@ body.vv-verification-locked {
 }
 
 @media (max-width: 480px) {
-  .vv-dev-tools {
+  .vv-dev-tools,
+  .vv-dev-maintenance {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vv-dev-btn-compact {
+    width: 100%;
+  }
+
+  .vv-dev-section-head {
+    flex-direction: column;
+    align-items: stretch;
   }
 }

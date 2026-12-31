@@ -172,7 +172,7 @@
         })
       );
 
-    const devButton = (id, iconName, label, className = "btn") =>
+    const devButton = (id, iconName, label, className = "btn vv-dev-btn") =>
       el(
         "button",
         { type: "button", id, className },
@@ -250,7 +250,7 @@
             el("h4", { text: "SYSTEM STATUS" }),
             el(
               "button",
-              { type: "button", id: "dev-run-diagnostics-btn", className: "btn" },
+              { type: "button", id: "dev-run-diagnostics-btn", className: "btn vv-dev-btn vv-dev-btn-compact" },
               icon("play_arrow"),
               el("span", { text: "Перевірити все" })
             )
@@ -279,11 +279,11 @@
           el("h4", { text: "MAINTENANCE" }),
           el(
             "div",
-            { style: { display: "flex", flexWrap: "wrap", gap: "8px" } },
+            { className: "vv-dev-maintenance" },
             devButton("dev-sync-version-btn", "sync", "Синхронізувати версію"),
             devButton("dev-reset-update-btn", "restart_alt", "Скинути оновлення"),
-            devButton("dev-clear-storage-btn", "delete_sweep", "Очистити дані", "btn btn-danger"),
-            devButton("dev-reload-btn", "refresh", "Перезавантажити", "btn btn-primary")
+            devButton("dev-clear-storage-btn", "delete_sweep", "Очистити дані"),
+            devButton("dev-reload-btn", "refresh", "Перезавантажити")
           )
         )
       )
