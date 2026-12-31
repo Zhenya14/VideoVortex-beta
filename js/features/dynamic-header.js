@@ -8,6 +8,7 @@
   let brandRestoreTimer = null;
   let lastSignature = "";
   let revision = 0;
+  let avatarRenderToken = 0;
 
   function navBrand() {
     return document.querySelector(".nav-brand");
@@ -50,11 +51,21 @@
 
   function contentSignature() {
     if (!active) return "";
-    return [active.revision, active.type, active.title, active.avatarUrl, active.avatarColor].join("|");
+    return [
+      active.revision,
+      active.type,
+      active.title,
+      active.avatarUrl,
+      active.avatarId,
+      active.avatarColor
+    ].join("|");
   }
 
   function renderAvatar(avatarEl) {
+    avatarRenderToken += 1;
     if (!avatarEl) return;
+    const token = avatarRenderToken;
+
     avatarEl.innerHTML = "";
     avatarEl.classList.add("hidden");
     avatarEl.style.background = "";
@@ -62,21 +73,66 @@
 
     if (!active || active.type !== "profile") return;
 
-    const url = active.avatarUrl || "";
+    const VV = global.VV || {};
     const name = active.title || "";
-    const color = active.avatarColor || "var(--accent-primary)";
+    const initials = () =>
+      (typeof VV.getInitials === "function"
+        ? VV.getInitials(name)
+        : (name.trim().charAt(0) || "?")) || "?";
+    const color = VV.sanitizeSolidColor?.(active.avatarColor, name) ||
+      active.avatarColor ||
+      "var(--accent-primary)";
+
+    const rawUrl = typeof active.avatarUrl === "string" ? active.avatarUrl.trim() : "";
+    const directUrl = typeof VV.resolveAvatarUrl === "function" ? VV.resolveAvatarUrl(rawUrl) : rawUrl;
+    const rawId = typeof active.avatarId === "string"
+      ? active.avatarId.trim()
+      : (directUrl ? "" : rawUrl);
+
+    const setImage = (url) => {
+      if (token !== avatarRenderToken || !url || !avatarEl.isConnected) return;
+      avatarEl.innerHTML = "";
+      const img = document.createElement("img");
+      img.alt = "";
+      img.onerror = () => {
+        if (token !== avatarRenderToken) return;
+        img.remove();
+        avatarEl.style.background = color;
+        avatarEl.textContent = initials();
+      };
+      img.src = url;
+      avatarEl.appendChild(img);
+    };
 
     avatarEl.classList.remove("hidden");
-    if (url) {
-      const img = document.createElement("img");
-      img.src = url;
-      img.alt = "";
-      avatarEl.appendChild(img);
+    avatarEl.style.background = color;
+    avatarEl.textContent = initials();
+
+    if (directUrl) {
+      const cached = VV.imageBlobCache?.get(directUrl);
+      if (cached) {
+        setImage(cached);
+      } else if (typeof VV.resolveCachedImageUrl === "function") {
+        Promise.resolve(VV.resolveCachedImageUrl(directUrl))
+          .then((resolved) => setImage(resolved || directUrl))
+          .catch(() => setImage(directUrl));
+      } else {
+        setImage(directUrl);
+      }
       return;
     }
 
-    avatarEl.style.background = color;
-    avatarEl.textContent = (name.trim().charAt(0) || "?").toUpperCase();
+    if (rawId && typeof VV.resolveStorageMediaUrl === "function") {
+      Promise.resolve(VV.resolveStorageMediaUrl("avatars", rawId))
+        .then((url) => {
+          if (!url) return "";
+          return typeof VV.resolveCachedImageUrl === "function"
+            ? Promise.resolve(VV.resolveCachedImageUrl(url)).then((cached) => cached || url)
+            : url;
+        })
+        .then((url) => setImage(url))
+        .catch(() => {});
+    }
   }
 
   function setVisible(nextVisible) {
@@ -89,10 +145,11 @@
     if (nextVisible && active?.title) {
       titleEl.textContent = active.title;
       titleEl.title = active.title;
-      renderAvatar(avatarEl);
 
       const signature = contentSignature();
       const changed = !visible || signature !== lastSignature;
+
+      if (changed) renderAvatar(avatarEl);
 
       if (!visible) {
         wrap.classList.remove("hidden");
@@ -109,6 +166,7 @@
     }
 
     if (visible) {
+      avatarRenderToken += 1;
       wrap.classList.add("hidden");
       brand.classList.remove("is-dynamic");
       brand.dataset.dynamicActive = "false";
@@ -175,6 +233,7 @@
       title: String(config?.title || "").trim(),
       targetEl: config?.targetEl || null,
       avatarUrl: config?.avatarUrl || "",
+      avatarId: config?.avatarId || "",
       avatarColor: config?.avatarColor || ""
     };
 

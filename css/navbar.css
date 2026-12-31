@@ -777,8 +777,7 @@ button.search-close-btn:hover {
 }
 
 @media (max-width: 599.98px) {
-  #nav-profile-btn,
-  #nav-dynamic-avatar {
+  #nav-profile-btn {
     display: none !important;
   }
 }

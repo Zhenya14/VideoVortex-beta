@@ -763,7 +763,8 @@ const isOwnProfile = Boolean(
         type: "profile",
         title: displayName,
         targetEl: profileNameHeading,
-        avatarUrl: global.VV.resolveAvatarUrl?.(profile.avatarId || profile.avatar) || profile.avatar || "",
+        avatarUrl: global.VV.resolveAvatarUrl?.(profile.avatar) || profile.avatar || "",
+        avatarId: profile.avatarId || "",
         avatarColor: global.VV.sanitizeSolidColor?.(profile.color, displayName) || profile.color || ""
       });
     }

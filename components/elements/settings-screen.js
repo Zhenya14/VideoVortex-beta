@@ -171,7 +171,8 @@
                 "hourglass_bottom",
                 "settings-nav-screen-time",
                 "Екранний час",
-                false
+                false,
+                true
               ),
               buildSidebarButton(
                 "account",
@@ -847,7 +848,8 @@
                     el("span", {
                       "data-i18n": "screen-time",
                       text: "Екранний час"
-                    })
+                    }),
+                    el("span", { className: "vv-new-badge", text: "NEW" })
                   ),
                   el("p", {
                     style: {
