@@ -7,7 +7,8 @@
 
   // Ключ — локальна дата у форматі MM-DD.
   const HOLIDAYS = {
-    "12-30": { emoji: "🎆", key: "dec30" },
+    "12-30": { emoji: "✨", key: "dec30" },
+    "12-31": { emoji: "🎆", key: "dec31" },
     "01-01": { emoji: "🎄", key: "jan1" },
     "02-14": { emoji: "💝", key: "feb14" },
     "03-08": { emoji: "🌷", key: "mar8" },
@@ -28,7 +29,9 @@
     if (typeof dateOrKey === "string" && /^\d{2}-\d{2}$/.test(dateOrKey)) {
       return dateOrKey;
     }
-    const value = dateOrKey instanceof Date ? dateOrKey : new Date();
+    const isDate = dateOrKey instanceof Date ||
+      Object.prototype.toString.call(dateOrKey) === "[object Date]";
+    const value = isDate ? dateOrKey : new Date();
     return `${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
   }
 
@@ -107,7 +110,8 @@
     currentDateKey = key;
 
     const fallbackTitle = {
-      dec30: "Переддень Нового року",
+      dec30: "Скоро Новий рік!",
+      dec31: "Переддень Нового року!",
       jan1: "З Новим роком!",
       feb14: "З Днем закоханих!",
       mar8: "З Міжнародним жіночим днем!",
@@ -117,7 +121,8 @@
     }[holiday.key];
 
     const fallbackText = {
-      dec30: "Завтра святкуємо Новий рік! Нехай останній день року буде легким, а свято — яскравим ✨",
+      dec30: "Уже зовсім близько свято! Підготуйся до яскравого переддення й зустрічі Нового року разом із VideoVortex ✨",
+      dec31: "Сьогодні прощаємося зі старим роком. Нехай завтра принесе радість, мир, натхнення та незабутні моменти з VideoVortex 🎆",
       jan1: "Нехай новий рік принесе радість, натхнення, нові можливості та незабутні моменти з VideoVortex ❄️",
       feb14: "Нехай поруч завжди будуть рідні й любі, а серце сповнюється теплом і радістю 💝",
       mar8: "Дякуємо за силу, ніжність і натхнення. Нехай цей день дарує квіти, посмішки та гарний настрій 🌷",

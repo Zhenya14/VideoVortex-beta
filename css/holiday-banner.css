@@ -21,6 +21,7 @@
 }
 
 .vv-holiday-banner[data-holiday="dec30"],
+.vv-holiday-banner[data-holiday="dec31"],
 .vv-holiday-banner[data-holiday="jan1"] {
   background: linear-gradient(100deg, rgba(14, 116, 144, .94), rgba(59, 130, 246, .92));
 }
