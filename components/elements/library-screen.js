@@ -85,7 +85,7 @@
         ),
         el(
           "div",
-          { className: "panel-card year-summary-card" },
+          { id: "year-summary-card", className: "panel-card year-summary-card" },
           el(
             "div",
             { className: "section-header" },

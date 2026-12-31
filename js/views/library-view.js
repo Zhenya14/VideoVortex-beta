@@ -331,7 +331,17 @@
     }
   }
 
+  function syncYearSummaryVisibility() {
+    const card = document.getElementById("year-summary-card");
+    if (!card) return;
+    // «Мій 2026» доступний лише під час новорічного сезону (15 грудня – 25 січня).
+    const isNewYearSeason = global.VVSeasonal?.holidayForDate?.(new Date()) === "newyear";
+    card.classList.toggle("hidden", !isNewYearSeason);
+  }
+
   function initLibraryView() {
+    syncYearSummaryVisibility();
+
     document.getElementById("open-year-summary-btn")?.addEventListener("click", async (event) => {
       const button = event.currentTarget;
       const currentUser = global.VVState?.currentUser;
@@ -385,4 +395,5 @@
   global.VVViews = global.VVViews || {};
   global.VVViews.loadUserLibrary = loadUserLibrary;
   global.VVViews.initLibraryView = initLibraryView;
+  global.VVViews.syncYearSummaryVisibility = syncYearSummaryVisibility;
 })(window);

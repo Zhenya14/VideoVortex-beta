@@ -1,0 +1,149 @@
+/* Святковий інформаційний банер зверху */
+.vv-holiday-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 46px 8px 16px;
+  background: linear-gradient(100deg, rgba(37, 99, 235, .92), rgba(139, 92, 246, .92));
+  border-bottom: 1px solid rgba(255, 255, 255, .22);
+  color: #ffffff;
+  box-shadow: 0 6px 26px rgba(0, 0, 0, .28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: vvHolidayBannerIn .32s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.vv-holiday-banner[data-holiday="dec30"],
+.vv-holiday-banner[data-holiday="jan1"] {
+  background: linear-gradient(100deg, rgba(14, 116, 144, .94), rgba(59, 130, 246, .92));
+}
+
+.vv-holiday-banner[data-holiday="feb14"] {
+  background: linear-gradient(100deg, rgba(225, 29, 72, .92), rgba(244, 114, 182, .92));
+}
+
+.vv-holiday-banner[data-holiday="mar8"] {
+  background: linear-gradient(100deg, rgba(190, 24, 93, .92), rgba(244, 114, 182, .92));
+}
+
+.vv-holiday-banner[data-holiday="may1"],
+.vv-holiday-banner[data-holiday="may21"] {
+  background: linear-gradient(100deg, rgba(22, 163, 74, .92), rgba(5, 150, 105, .92));
+}
+
+.vv-holiday-banner[data-holiday="aug24"] {
+  background: linear-gradient(100deg, rgba(0, 87, 183, .94), rgba(29, 78, 216, .92));
+}
+
+.vv-holiday-banner__emoji {
+  font-size: 22px;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+
+.vv-holiday-banner__content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 8px;
+  max-width: 820px;
+  text-align: center;
+  font-size: 13.5px;
+  line-height: 1.38;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .18);
+}
+
+.vv-holiday-banner__title {
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+.vv-holiday-banner__text {
+  opacity: .95;
+}
+
+.vv-holiday-banner__close {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, .24);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .16);
+  color: #ffffff;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color .18s ease, transform .18s ease;
+}
+
+.vv-holiday-banner__close:hover {
+  background: rgba(255, 255, 255, .3);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.vv-holiday-banner__close:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+body.vv-holiday-banner-active nav.top-navbar:not(.is-pinned) {
+  top: calc(var(--vv-holiday-banner-h, 54px) + 8px);
+}
+
+body.vv-holiday-banner-active nav.top-navbar.is-pinned {
+  top: var(--vv-holiday-banner-h, 54px);
+}
+
+@keyframes vvHolidayBannerIn {
+  from { opacity: 0; transform: translateY(-100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 599.98px) {
+  .vv-holiday-banner {
+    padding: 8px 40px 8px 12px;
+    gap: 8px;
+  }
+
+  .vv-holiday-banner__emoji {
+    font-size: 19px;
+  }
+
+  .vv-holiday-banner__content {
+    font-size: 12px;
+    text-align: left;
+    justify-content: flex-start;
+  }
+
+  .vv-holiday-banner__close {
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    font-size: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vv-holiday-banner {
+    animation: none;
+  }
+
+  .vv-holiday-banner__close {
+    transition: none;
+  }
+}
